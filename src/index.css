@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --color-space: #0f172a;
+  --color-card: #1e293b;
+  --color-edge: #334155;
+  --color-ink: #f1f5f9;
+  --color-ink-soft: #cbd5e1;
+  --color-control: #38bdf8;
+  --color-astro: #fbbf24;
+  --color-success: #34d399;
+  --color-alert: #fb7185;
+}
+
+html {
+  /* La escala de letra (A− / A+) se aplica cambiando este tamaño desde la app */
+  font-size: calc(17px * var(--font-scale, 1));
+  background: var(--color-space);
+  color: var(--color-ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(56 189 248 / 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(251 191 36 / 0.06), transparent 60%),
+    var(--color-space);
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-control);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ---------- Fondo de estrellas ---------- */
+.starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, rgb(241 245 249 / 0.7), transparent),
+    radial-gradient(1px 1px at 120px 80px, rgb(241 245 249 / 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 200px 160px, rgb(241 245 249 / 0.6), transparent),
+    radial-gradient(1px 1px at 280px 40px, rgb(241 245 249 / 0.4), transparent),
+    radial-gradient(1px 1px at 340px 220px, rgb(241 245 249 / 0.5), transparent);
+  background-size: 360px 260px;
+  opacity: 0.5;
+}
+
+/* ---------- Astro ---------- */
+@keyframes astro-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes astro-jump {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-18px); }
+  55% { transform: translateY(0); }
+  70% { transform: translateY(-6px); }
+}
+@keyframes astro-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes astro-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+@keyframes astro-talk {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes astro-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+.astro { overflow: visible; }
+.astro .astro-body { transform-origin: 60px 120px; transform-box: view-box; }
+.astro .astro-head { transform-origin: 60px 86px; transform-box: view-box; }
+.astro .astro-mouth { transform-origin: 60px 64px; transform-box: view-box; transform: scaleY(0.35); }
+.astro .astro-arm-l { transform-origin: 34px 98px; transform-box: view-box; transition: transform 300ms ease; }
+.astro .astro-arm-r { transform-origin: 86px 98px; transform-box: view-box; transition: transform 300ms ease; }
+.astro .astro-visor, .astro .astro-antenna-ball, .astro .astro-outline { transition: fill 300ms ease, stroke 300ms ease; }
+
+.astro--idle .astro-body { animation: astro-float 3.2s ease-in-out infinite; }
+.astro--hint .astro-body { animation: astro-float 3.2s ease-in-out infinite; }
+.astro--hint .astro-head { animation: astro-tilt 2.4s ease-in-out infinite; }
+.astro--hint .astro-antenna-ball { animation: astro-blink 0.8s ease-in-out infinite; }
+.astro--celebrate .astro-body { animation: astro-jump 1.1s ease-in-out 2; }
+.astro--celebrate .astro-arm-l { transform: rotate(120deg); }
+.astro--celebrate .astro-arm-r { transform: rotate(-120deg); }
+.astro--alert .astro-body { animation: astro-shake 0.35s ease-in-out 3; }
+.astro.is-talking .astro-mouth { animation: astro-talk 0.28s ease-in-out infinite; }
+
+/* ---------- Utilidades de animación ---------- */
+@keyframes pop-in {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(56 189 248 / 0.0); }
+  50% { box-shadow: 0 0 0 8px rgb(56 189 248 / 0.25); }
+}
+@keyframes svg-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+.animate-pop { animation: pop-in 260ms ease-out both; }
+.animate-glow { animation: glow 1.6s ease-in-out infinite; }
+.svg-pulse { animation: svg-pulse 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
