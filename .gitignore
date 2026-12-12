@@ -5,8 +5,9 @@ dist
 .env*
 .claude/
 
-# Documentación local (no se sube por ahora)
+# Documentación local (no se sube por ahora), salvo el README del repositorio
 *.md
+!README.md
 
 # Originales de imágenes (pesados, no se suben)
 recursos/
