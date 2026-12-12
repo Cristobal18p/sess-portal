@@ -1,5 +1,6 @@
 // Palabras que pueden ser nuevas para un niño de 10 años.
-// En los textos se marcan con <Term id="..." />.
+// En los textos de las misiones se marcan con [[id]] o [[id|texto visible]];
+// <RichText> las convierte en palabras con definición y la voz lee solo el texto.
 
 export const GLOSSARY = {
   estrella: { word: 'estrella', icon: '⭐', text: 'Bola de gas gigante que produce su propia luz y calor.' },
@@ -11,3 +12,10 @@ export const GLOSSARY = {
   eclipse: { word: 'eclipse', icon: '🌑', text: 'Cuando un astro tapa la luz que llega a otro.' },
   fase: { word: 'fase lunar', icon: '🌓', text: 'La forma iluminada de la Luna que vemos desde la Tierra.' },
 };
+
+export const TERM_PATTERN = /\[\[([a-z]+)(?:\|([^\]]+))?\]\]/g;
+
+// Texto limpio, sin marcas del glosario (para la voz, títulos y etiquetas).
+export function plainText(text) {
+  return String(text ?? '').replace(TERM_PATTERN, (_, id, shown) => shown ?? GLOSSARY[id]?.word ?? id);
+}

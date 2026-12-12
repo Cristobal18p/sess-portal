@@ -4,7 +4,6 @@ import { useSession } from '../context/SessionContext';
 import { useSpeech } from '../hooks/useSpeech';
 import { ONBOARDING } from '../data/astroLines';
 import AstroAvatar from '../components/astro/AstroAvatar';
-import SpeakButton from '../components/ui/SpeakButton';
 
 const VOICE_QUESTION = 'En las misiones, ¿quieres que te lea en voz alta?';
 
@@ -15,7 +14,6 @@ export default function Onboarding() {
   const [index, setIndex] = useState(0);
   const isVoiceStep = index === ONBOARDING.length;
   const slide = ONBOARDING[index];
-  const line = isVoiceStep ? VOICE_QUESTION : `${slide.title}. ${slide.text}`;
 
   const finish = (voiceOn) => {
     dispatch({ type: 'SET_VOICE', on: voiceOn });
@@ -35,9 +33,6 @@ export default function Onboarding() {
             <p className="text-5xl" aria-hidden="true">{slide.emoji}</p>
             <h1 className="mt-3 text-3xl font-black">{slide.title}</h1>
             <p className="mx-auto mt-2 max-w-md text-xl text-ink-soft">{slide.text}</p>
-            <div className="mt-4 flex justify-center">
-              <SpeakButton text={line} />
-            </div>
           </>
         ) : (
           <>

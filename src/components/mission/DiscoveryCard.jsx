@@ -1,5 +1,6 @@
 import { FACT_VISUALS } from '../facts';
 import SpeakButton from '../ui/SpeakButton';
+import RichText from '../ui/RichText';
 import PlanetPhoto from './PlanetPhoto';
 
 // Tarjeta visual de un descubrimiento: foto real + animación del dato + texto corto.
@@ -14,7 +15,9 @@ export default function DiscoveryCard({ discovery, compact = false, fill = false
         ) : (
           <span className="text-4xl" aria-hidden="true">{discovery.icon}</span>
         )}
-        <h3 className="flex-1 text-lg font-extrabold leading-tight">{discovery.title}</h3>
+        <h3 className="flex-1 text-lg font-extrabold leading-tight">
+          <RichText text={discovery.title} />
+        </h3>
       </header>
       {Visual && (
         <div className={`rounded-xl bg-card/70 p-1 ${fill ? 'lg:min-h-0 lg:flex-1' : ''}`}>
@@ -22,7 +25,9 @@ export default function DiscoveryCard({ discovery, compact = false, fill = false
         </div>
       )}
       <div className="flex items-start gap-2">
-        <p className="flex-1 text-ink-soft">{discovery.text}</p>
+        <p className="flex-1 text-ink-soft">
+          <RichText text={discovery.text} />
+        </p>
         <SpeakButton text={`${discovery.title}. ${discovery.text}`} size="sm" />
       </div>
     </article>

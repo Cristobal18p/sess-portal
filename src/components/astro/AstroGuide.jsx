@@ -3,6 +3,7 @@ import { useSession } from '../../context/SessionContext';
 import { useSpeech } from '../../hooks/useSpeech';
 import AstroAvatar from './AstroAvatar';
 import SpeakButton from '../ui/SpeakButton';
+import RichText from '../ui/RichText';
 
 const MOOD_STYLES = {
   idle: 'border-control/40',
@@ -17,7 +18,7 @@ function userHasInteracted() {
 
 // Astro fijo en la cabecera de cada área, con su globo de diálogo.
 // autoSpeak: lee solo cada mensaje nuevo (únicamente dentro de las misiones, si la voz está activada).
-// Fuera de las misiones el estudiante escucha con el botón 🔊.
+// Fuera de las misiones Astro no habla: no hay lectura ni botón 🔊.
 export default function AstroGuide({ compact = false, autoSpeak = false }) {
   const { astro, progress } = useSession();
   const { speak, speaking } = useSpeech();
@@ -39,8 +40,10 @@ export default function AstroGuide({ compact = false, autoSpeak = false }) {
           className="absolute -left-2 top-6 h-4 w-4 rotate-45 border-b-2 border-l-2 bg-card"
           style={{ borderColor: 'inherit' }}
         />
-        <p className={`flex-1 font-semibold leading-snug text-ink ${compact ? 'text-base' : 'text-lg'}`}>{astro.text}</p>
-        <SpeakButton text={astro.text} label="Escuchar a Astro" />
+        <p className={`flex-1 font-semibold leading-snug text-ink ${compact ? 'text-base' : 'text-lg'}`}>
+          <RichText text={astro.text} />
+        </p>
+        {autoSpeak && <SpeakButton text={astro.text} label="Escuchar a Astro" />}
       </div>
     </div>
   );

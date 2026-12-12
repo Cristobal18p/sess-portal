@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { HelpCircle, Pause, Play } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import { MISSIONS } from '../../data/missionsData';
 import { ASTRO } from '../../data/astroLines';
@@ -8,6 +8,8 @@ import SolarSystem, { angleAtTime, prefersReducedMotion, useOrbitClock } from '.
 import { BodyIcon } from '../../components/sims/BodyGlyph';
 import NextStepButton from '../../components/mission/NextStepButton';
 import DiscoveryCard from '../../components/mission/DiscoveryCard';
+import HandDemo, { useHandDemo } from '../../components/sims/HandDemo';
+import { useIdle } from '../../hooks/useIdle';
 
 const MISSION_ID = 'orbital';
 
@@ -23,6 +25,18 @@ export default function OrbitalExplore({ goNext }) {
   const byBody = useMemo(() => Object.fromEntries(mission.discoveries.map((d) => [d.body, d])), [mission]);
   const foundBodies = new Set(mission.discoveries.filter((d) => found.includes(d.id)).map((d) => d.body));
   const allFound = foundBodies.size === mission.discoveries.length;
+  const nextMissing = mission.discoveries.find((d) => !found.includes(d.id));
+
+  // Demostración "¿Cómo se juega?" la primera vez
+  const simRef = useRef(null);
+  const demo = useHandDemo('orbital-explore');
+
+  // 20 s sin tocar nada → pista general; 40 s → pista concreta y Astro señala el cuerpo
+  const idle = useIdle({ enabled: !allFound && !demo.playing, resetKey: found.length });
+  useEffect(() => {
+    if (!nextMissing || idle === 0) return;
+    setAstro('hint', idle === 1 ? ASTRO.idleExplore : nextMissing.journalHint);
+  }, [idle]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setAstro('idle', allFound ? mission.explore.done : mission.explore.intro);
@@ -46,15 +60,17 @@ export default function OrbitalExplore({ goNext }) {
   return (
     <div className="grid gap-3 lg:h-full lg:grid-cols-[1fr_21rem]">
       <div className="flex flex-col rounded-3xl border-2 border-edge bg-space/80 p-2 lg:min-h-0">
-        <div className="lg:min-h-0 lg:flex-1">
+        <div ref={simRef} className="relative lg:min-h-0 lg:flex-1">
           <SolarSystem
             angles={angles}
             labels={foundBodies}
             highlight={selected ? new Set([selected]) : undefined}
             pulse={pulse}
+            pointer={idle >= 2 ? nextMissing?.body : null}
             onSelect={reveal}
             fill
           />
+          <HandDemo containerRef={simRef} targets={['g[aria-label="Sol"]']} playing={demo.playing} onDone={demo.done} />
         </div>
         <div className="flex flex-wrap items-center gap-3 px-2 pt-1">
           <button
@@ -64,6 +80,19 @@ export default function OrbitalExplore({ goNext }) {
           >
             {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
             {paused ? 'Mover' : 'Pausar'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAstro('idle', ASTRO.demoAgain);
+              demo.replay();
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-card px-3 py-2 font-bold text-astro hover:bg-edge"
+            aria-label="¿Cómo se juega?"
+            title="¿Cómo se juega?"
+          >
+            <HelpCircle size={18} aria-hidden="true" />
+            <span className="hidden xl:inline">¿Cómo se juega?</span>
           </button>
           <p className="text-sm text-ink-soft">{mission.explore.note}</p>
           {allFound && (

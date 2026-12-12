@@ -3,6 +3,7 @@ import { useSession } from '../../context/SessionContext';
 import { BODY_BY_ID, PLANETS } from '../../data/planetsData';
 import SolarSystem, { angleAtTime, prefersReducedMotion, useOrbitClock } from '../../components/sims/SolarSystem';
 import { BodyIcon } from '../../components/sims/BodyGlyph';
+import RichText from '../../components/ui/RichText';
 import SpeakButton from '../../components/ui/SpeakButton';
 
 // Nivel 3 · ¿Quién soy? Cuatro adivinanzas: tocar el planeta que corresponde.
@@ -48,7 +49,7 @@ export default function WhoAmI({ challenge, hintLevel, finished, onProgress, onM
           <p className="text-sm font-bold uppercase tracking-wide text-astro">
             Adivinanza {index + 1} de {challenge.riddles.length}
           </p>
-          <p className="text-xl font-extrabold leading-snug">{finished ? '¡Adivinaste las 4!' : riddle.text}</p>
+          <p className="text-xl font-extrabold leading-snug">{finished ? '¡Adivinaste las 4!' : <RichText text={riddle.text} />}</p>
         </div>
         {!finished && <SpeakButton text={riddle.text} />}
       </div>

@@ -1,8 +1,10 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { HelpCircle } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import { ASTRO } from '../../data/astroLines';
 import { PLANETS, SUN } from '../../data/planetsData';
 import { BodyGlyph, BodyGradients, BodyIcon } from '../../components/sims/BodyGlyph';
+import HandDemo, { useHandDemo } from '../../components/sims/HandDemo';
 
 // Nivel 1 · Ordena: tocar un planeta de la bandeja y luego su órbita.
 const SUN_X = 20;
@@ -27,6 +29,8 @@ export default function OrderPlanets({ hintLevel, finished, onProgress, onMistak
   const [placed, setPlaced] = useState({}); // order -> planet
   const [picked, setPicked] = useState(null);
   const [wrongSlot, setWrongSlot] = useState(null);
+  const boxRef = useRef(null);
+  const demo = useHandDemo('orbital-order');
 
   const placedIds = new Set(Object.values(placed).map((p) => p.id));
   const nextEmpty = PLANETS.find((p) => !placed[p.order]);
@@ -58,7 +62,13 @@ export default function OrderPlanets({ hintLevel, finished, onProgress, onMistak
   };
 
   return (
-    <div className="flex flex-col gap-3 lg:h-full">
+    <div ref={boxRef} className="relative flex flex-col gap-3 lg:h-full">
+      <HandDemo
+        containerRef={boxRef}
+        targets={['[data-demo="chip-mercury"]', '[data-demo="slot-1"]']}
+        playing={demo.playing && !finished}
+        onDone={demo.done}
+      />
       <div className="rounded-2xl bg-space lg:min-h-0 lg:flex-1">
       <svg viewBox="0 0 1000 300" className="mx-auto h-auto w-full select-none lg:h-full" role="group" aria-label="Órbitas para ordenar">
         <BodyGradients prefix={prefix} />
@@ -74,6 +84,7 @@ export default function OrderPlanets({ hintLevel, finished, onProgress, onMistak
             <g
               key={p.order}
               role="button"
+              data-demo={`slot-${p.order}`}
               tabIndex={finished || planet ? -1 : 0}
               aria-label={planet ? `Órbita ${p.order}: ${planet.name}` : `Órbita ${p.order}, vacía`}
               onClick={() => drop(p.order)}
@@ -113,7 +124,18 @@ export default function OrderPlanets({ hintLevel, finished, onProgress, onMistak
       </div>
 
       <div>
-        <p className="mb-1.5 font-bold text-ink-soft">{picked ? `Elegiste ${picked.name}. Ahora toca su órbita.` : 'Toca un planeta:'}</p>
+        <div className="mb-1.5 flex items-center gap-3">
+          <p className="font-bold text-ink-soft">{picked ? `Elegiste ${picked.name}. Ahora toca su órbita.` : 'Toca un planeta:'}</p>
+          {!finished && (
+            <button
+              type="button"
+              onClick={demo.replay}
+              className="inline-flex items-center gap-1.5 rounded-xl px-2 py-1 text-sm font-bold text-astro hover:bg-edge"
+            >
+              <HelpCircle size={16} aria-hidden="true" /> ¿Cómo se juega?
+            </button>
+          )}
+        </div>
         <ul className="flex flex-wrap gap-2">
           {tray.map((p) => {
             const used = placedIds.has(p.id);
@@ -123,6 +145,7 @@ export default function OrderPlanets({ hintLevel, finished, onProgress, onMistak
               <li key={p.id}>
                 <button
                   type="button"
+                  data-demo={`chip-${p.id}`}
                   onClick={() => pick(p)}
                   disabled={used || finished}
                   aria-pressed={isPicked}

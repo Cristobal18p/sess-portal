@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { BookOpen, Star, Volume2, VolumeX } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import { useSpeech } from '../../hooks/useSpeech';
@@ -9,6 +9,8 @@ export default function Navbar({ onOpenJournal }) {
   const { progress, dispatch, totalStars, totalDiscoveries, catalogDiscoveries, teacherMode } = useSession();
   const { stop } = useSpeech();
   const voiceOn = progress.guide.voiceOn;
+  // La voz solo existe dentro de las misiones: el interruptor aparece solo ahí.
+  const inMission = useLocation().pathname.startsWith('/mision');
 
   const toggleVoice = () => {
     if (voiceOn) stop();
@@ -67,6 +69,7 @@ export default function Navbar({ onOpenJournal }) {
             </span>
           </button>
 
+          {inMission && (
           <button
             type="button"
             onClick={toggleVoice}
@@ -79,6 +82,7 @@ export default function Navbar({ onOpenJournal }) {
           >
             {voiceOn ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
           </button>
+          )}
 
           <FontSizeControl />
         </div>

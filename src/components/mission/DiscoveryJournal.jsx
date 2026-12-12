@@ -5,6 +5,7 @@ import { MISSIONS } from '../../data/missionsData';
 import { MISSION_IDS, STOP_BY_ID } from '../../data/routeData';
 import { ASTRO } from '../../data/astroLines';
 import SpeakButton from '../ui/SpeakButton';
+import RichText from '../ui/RichText';
 import PlanetPhoto from './PlanetPhoto';
 
 // Panel lateral con las tarjetas descubiertas. Las que faltan se ven como "¿?" con una pista.
@@ -75,8 +76,12 @@ export default function DiscoveryJournal({ open, onClose }) {
                           <span className="text-2xl" aria-hidden="true">{d.icon}</span>
                         )}
                         <div className="flex-1">
-                          <p className="font-bold">{d.title}</p>
-                          <p className="text-ink-soft">{d.text}</p>
+                          <p className="font-bold">
+                            <RichText text={d.title} />
+                          </p>
+                          <p className="text-ink-soft">
+                            <RichText text={d.text} />
+                          </p>
                         </div>
                         <SpeakButton text={`${d.title}. ${d.text}`} size="sm" />
                       </li>

@@ -5,7 +5,6 @@ import { useSession } from '../context/SessionContext';
 import { ASTRO } from '../data/astroLines';
 import { STOPS } from '../data/routeData';
 import AstroAvatar from '../components/astro/AstroAvatar';
-import SpeakButton from '../components/ui/SpeakButton';
 
 const GOALS = [
   { emoji: '☀️', text: 'Reconocer al Sol y nombrar los 8 planetas en orden.' },
@@ -38,7 +37,7 @@ export default function Home() {
           <p className="max-w-xl text-xl text-ink-soft">
             Viaja con Astro, prueba simulaciones y descubre cómo funciona nuestro vecindario en el espacio.
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div>
             <button
               type="button"
               onClick={start}
@@ -47,7 +46,6 @@ export default function Home() {
               <Rocket size={28} aria-hidden="true" />
               {hasProgress ? '¡Seguir explorando!' : '¡Comenzar!'}
             </button>
-            <SpeakButton text="Explorando el Sistema Solar. Viaja con Astro, prueba simulaciones y descubre cómo funciona nuestro vecindario en el espacio." />
           </div>
         </div>
         <div className="mx-auto">
@@ -65,7 +63,6 @@ export default function Home() {
             <li key={g.text} className="flex items-center gap-4 rounded-2xl border border-edge bg-card p-4">
               <span className="text-4xl" aria-hidden="true">{g.emoji}</span>
               <p className="flex-1 text-lg font-semibold">{g.text}</p>
-              <SpeakButton text={g.text} size="sm" />
             </li>
           ))}
         </ul>

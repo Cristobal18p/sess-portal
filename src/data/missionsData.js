@@ -11,8 +11,18 @@ const orbital = {
     imageAlt: 'Un cohete despega desde la Tierra hacia el Sol y los planetas.',
     frames: [
       { id: 'orb-story-1', text: 'Astro despega desde la Tierra rumbo al espacio.' },
-      { id: 'orb-story-2', text: 'A lo lejos ve una luz enorme y muchos mundos girando.' },
-      { id: 'orb-story-3', text: '¿Quiénes son? ¿En qué orden van? ¡Vamos a descubrirlo!' },
+      {
+        id: 'orb-story-2',
+        text: 'A lo lejos ve una luz enorme y muchos mundos girando.',
+        image: '/img/mision1-escena2.webp',
+        imageAlt: 'El cohete vuela hacia un Sol brillante con planetas girando a su alrededor.',
+      },
+      {
+        id: 'orb-story-3',
+        text: '¿Quiénes son? ¿En qué orden van? ¡Vamos a descubrirlo!',
+        image: '/img/mision1-escena3.webp',
+        imageAlt: 'Ocho planetas desordenados con signos de pregunta y el cohete con una lupa.',
+      },
     ],
   },
 
@@ -28,7 +38,7 @@ const orbital = {
   },
 
   explore: {
-    intro: { id: 'orb-explore-intro', text: 'Toca el Sol y cada planeta para descubrirlos.' },
+    intro: { id: 'orb-explore-intro', text: 'Toca el Sol y cada [[planeta]] para descubrirlos.' },
     done: { id: 'orb-explore-done', text: '¡Descubriste los 9! Ahora pon a prueba lo que sabes.' },
     note: 'Los tamaños y las distancias no están a escala.',
   },
@@ -39,7 +49,7 @@ const orbital = {
       id: 'orb-sun',
       body: 'sun',
       icon: '☀️',
-      title: 'El Sol es una estrella',
+      title: 'El Sol es una [[estrella]]',
       text: 'Una bola de gas ardiente que da luz y calor a todos los planetas.',
       journalHint: 'Toca lo que está en el centro.',
     },
@@ -113,7 +123,7 @@ const orbital = {
     {
       level: 1,
       title: 'Ordena los planetas',
-      intro: { id: 'orb-l1-intro', text: 'Toca un planeta y luego su órbita. ¡Ordena los 8!' },
+      intro: { id: 'orb-l1-intro', text: 'Toca un planeta y luego su [[orbita|órbita]]. ¡Ordena los 8!' },
       hints: [
         { id: 'orb-l1-hint-1', text: 'Empieza por el más cercano al Sol.' },
         { id: 'orb-l1-hint-2', text: 'Después de la Tierra viene el planeta rojo.' },
@@ -126,7 +136,7 @@ const orbital = {
       title: '¿Quién llega primero?',
       intro: { id: 'orb-l2-intro', text: 'Salen juntos. ¿Quién completa primero su vuelta?' },
       hints: [
-        { id: 'orb-l2-hint-1', text: 'Mira cuál tiene el camino más corto.' },
+        { id: 'orb-l2-hint-1', text: 'Mira cuál tiene la [[orbita|órbita]] más corta.' },
         { id: 'orb-l2-hint-2', text: 'El más cercano al Sol viaja más rápido.' },
         { id: 'orb-l2-hint-3', text: 'Te señalo al ganador. ¡Tócalo!' },
       ],
@@ -143,10 +153,10 @@ const orbital = {
         { id: 'orb-l3-hint-3', text: 'Te señalo el planeta. ¡Tócalo!' },
       ],
       riddles: [
-        { id: 'orb-riddle-1', answer: 'venus', text: 'Soy el más caliente, aunque no soy el más cercano al Sol.' },
-        { id: 'orb-riddle-2', answer: 'mars', text: 'Mi suelo parece oxidado, como un clavo viejo.' },
-        { id: 'orb-riddle-3', answer: 'uranus', text: 'Viajo acostado alrededor del Sol.' },
-        { id: 'orb-riddle-4', answer: 'neptune', text: 'Soy el último planeta y el de vientos más fuertes.' },
+        { id: 'orb-riddle-1', answer: 'venus', text: 'Estoy entre Mercurio y la Tierra, y soy más caliente que los dos.' },
+        { id: 'orb-riddle-2', answer: 'mars', text: 'Soy el vecino de afuera de la Tierra. Si me pisaras, tus zapatos quedarían rojos.' },
+        { id: 'orb-riddle-3', answer: 'uranus', text: 'Voy justo después del planeta de los anillos y ruedo como una pelota.' },
+        { id: 'orb-riddle-4', answer: 'neptune', text: 'Después de mí no hay más planetas. Allí un sombrero volaría más rápido que un avión.' },
       ],
       done: { id: 'orb-l3-done', text: '¡Adivinaste todo! Tienes las 3 estrellas.' },
     },

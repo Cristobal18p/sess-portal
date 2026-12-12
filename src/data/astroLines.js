@@ -18,6 +18,8 @@ export const ASTRO = {
   // Comunes a todas las misiones
   tryAgain: { id: 'astro-try-again', text: 'Casi. ¡Inténtalo otra vez!' },
   goodMove: { id: 'astro-good-move', text: '¡Muy bien!' },
+  idleExplore: { id: 'astro-idle-explore', text: '¿Qué falta por descubrir? Busca los que brillan.' },
+  demoAgain: { id: 'astro-demo-again', text: 'Mira cómo se juega. ¡Ahora tú!' },
   needHint: { id: 'astro-need-hint', text: '¿Te ayudo? Toca el botón de pista.' },
   levelLocked: { id: 'astro-level-locked', text: 'Primero supera el nivel anterior.' },
   closingAsk: { id: 'astro-closing-ask', text: '¿Cambiaste de idea con esta misión?' },
