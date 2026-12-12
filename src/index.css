@@ -118,8 +118,25 @@ body {
   to { transform: rotate(360deg); }
 }
 .animate-pop { animation: pop-in 260ms ease-out both; }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade { animation: fade-in 400ms ease-out both; }
 .animate-glow { animation: glow 1.6s ease-in-out infinite; }
 .svg-pulse { animation: svg-pulse 1.6s ease-in-out infinite; }
+@keyframes svg-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.svg-bounce { animation: svg-bounce 0.9s ease-in-out infinite; transform-box: fill-box; }
+@keyframes wrong-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.animate-wrong { animation: wrong-shake 380ms ease-in-out; }
+.animate-ring { animation: glow 1.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -127,4 +144,80 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ---------- Despegue: escenario a pantalla completa en computadora ---------- */
+/* La ilustración (16:9) crece hasta tocar el borde que llegue primero;
+   el panel de Astro va a la derecha si la zona es ancha, o debajo si es más alta. */
+@media (min-width: 1024px) {
+  .launch-stage { container-type: size; height: 100%; }
+  /* Columna centrada del ancho de la ilustración (alto disponible menos el panel, ~8rem) */
+  .launch-layout {
+    height: 100%;
+    width: min(100%, calc((100cqh - 8rem) * 16 / 9));
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .launch-figure-cell { container-type: size; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .launch-figure { width: min(100cqw, calc(100cqh * 16 / 9)); }
+}
+@container (min-aspect-ratio: 21 / 10) {
+  .launch-layout { width: 100%; grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: minmax(0, 1fr); }
+}
+
+/* ---------- Misión 2: planeta abierto por la mitad ---------- */
+@keyframes lid-open {
+  to { transform: translateX(46px); opacity: 0; }
+}
+@keyframes label-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.cutaway-lid { animation: lid-open 0.7s ease-in 0.15s forwards; }
+.cutaway-label { opacity: 0; animation: label-in 0.4s ease-out forwards; }
+
+/* ---------- Astro que aparece junto al juego (errores y ayudas) ---------- */
+@keyframes astro-fly-in {
+  0% { transform: translate(120%, 30%) rotate(18deg); opacity: 0; }
+  60% { transform: translate(-6%, -4%) rotate(-6deg); opacity: 1; }
+  80% { transform: translate(2%, 1%) rotate(2deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+@keyframes astro-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.astro-popup { animation: astro-fly-in 520ms cubic-bezier(.2,.8,.3,1.2) both; }
+.astro-popup-avatar { animation: astro-float 2.2s ease-in-out 600ms infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .astro-popup, .astro-popup-avatar { animation: none; }
+}
+
+/* Subtítulos de los clips reales: más grandes y legibles para niños */
+video::cue {
+  font-family: var(--font-sans);
+  font-size: 1.15em;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+  background: rgb(0 0 0 / 0.78);
+}
+
+/* Tarjetas "¿Sabías que…?" de la portada: se voltean al tocarlas */
+.flip { perspective: 900px; }
+.flip-inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+.flip-inner > * {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.flip-back { transform: rotateY(180deg); }
+.flip[aria-pressed='true'] .flip-inner { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner { transition: none; }
 }

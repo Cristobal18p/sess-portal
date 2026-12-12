@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, Star } from 'lucide-react';
 import { useSession } from '../context/SessionContext';
 import { MISSION_IDS, MISSION_STEPS, STOP_BY_ID } from '../data/routeData';
@@ -7,8 +7,13 @@ import { ASTRO } from '../data/astroLines';
 import { MISSION_VIEWS } from '../missions';
 import ProtectedRoute from '../components/routing/ProtectedRoute';
 import AstroGuide from '../components/astro/AstroGuide';
+import AstroPopup from '../components/astro/AstroPopup';
 import StepPath from '../components/mission/StepPath';
 import AstroAvatar from '../components/astro/AstroAvatar';
+import MissionLaunch from '../components/mission/MissionLaunch';
+import MissionChallenges from '../components/mission/MissionChallenges';
+import MissionClosing from '../components/mission/MissionClosing';
+import Loading from '../components/ui/Loading';
 
 export default function Mission() {
   const { missionId } = useParams();
@@ -25,12 +30,30 @@ function MissionShell({ missionId }) {
   const mission = progress.missions[missionId];
   const stop = STOP_BY_ID[missionId];
   const views = MISSION_VIEWS[missionId];
-  const [active, setActive] = useState(mission.completed ? 1 : mission.step);
+  // Al volver desde el examen se puede abrir un paso concreto (Explora o Retos) con un mensaje de Astro
+  const location = useLocation();
+  const navigate = useNavigate();
+  const sent = location.state;
+  const [active, setActive] = useState(() => {
+    const open = sent?.openStep;
+    if (open && (teacherMode || mission.completed || open <= mission.step)) return open;
+    return mission.completed ? 4 : mission.step;
+  });
   const step = MISSION_STEPS[active - 1];
 
   useEffect(() => {
     if (!views) setAstro('idle', ASTRO.missionSoon);
   }, [views, setAstro]);
+
+  // Mensaje de repaso que llega desde el examen. El paso se carga aparte (lazy) y al montarse escribe su propio
+  // saludo de Astro, así que el repaso se aplica desde <AfterStep>, que se monta justo después del paso.
+  const reviewLine = useRef(sent?.astroLine ?? null);
+  const applyReview = useCallback(() => {
+    if (!reviewLine.current) return;
+    setAstro('idle', reviewLine.current);
+    reviewLine.current = null;
+    navigate(location.pathname + location.search, { replace: true, state: null });
+  }, [setAstro, navigate, location.pathname, location.search]);
 
   const selectStep = (number, open) => {
     if (!open) {
@@ -48,10 +71,10 @@ function MissionShell({ missionId }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const StepView = views?.[step.key];
+  const StepView = views ? stepComponent(step.key, views) : null;
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to="/mapa"
@@ -59,36 +82,45 @@ function MissionShell({ missionId }) {
         >
           <ArrowLeft size={18} aria-hidden="true" /> Mapa
         </Link>
-        <h1 className="flex items-center gap-2 text-2xl font-black sm:text-3xl">
+        <h1 className="flex items-center gap-2 text-xl font-black sm:text-2xl">
           <span aria-hidden="true">{stop.emoji}</span>
           <span>
-            <span className="block text-sm font-bold uppercase tracking-wide" style={{ color: stop.color }}>
+            <span className="block text-xs font-bold uppercase tracking-wide" style={{ color: stop.color }}>
               Misión {stop.number}
             </span>
             {stop.title}
           </span>
         </h1>
-        <p className="ml-auto flex gap-0.5 text-astro" aria-label={`${mission.stars} de 3 estrellas`}>
+        <div className="order-last w-full lg:order-none lg:w-auto lg:min-w-0 lg:flex-1">
+          <StepPath
+            active={active}
+            reached={mission.step}
+            completed={mission.completed}
+            teacherMode={teacherMode}
+            onSelect={selectStep}
+            color={stop.color}
+          />
+        </div>
+        <p className="ml-auto flex gap-0.5 text-astro lg:ml-0" aria-label={`${mission.stars} de 3 estrellas`}>
           {[1, 2, 3].map((n) => (
-            <Star key={n} size={24} fill={n <= mission.stars ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Star key={n} size={22} fill={n <= mission.stars ? 'currentColor' : 'none'} aria-hidden="true" />
           ))}
         </p>
       </div>
 
-      <StepPath
-        active={active}
-        reached={mission.step}
-        completed={mission.completed}
-        teacherMode={teacherMode}
-        onSelect={selectStep}
-        color={stop.color}
-      />
+      {!StepView?.ownGuide && (
+        <div className="sticky top-16 z-20 -mx-2 bg-space/90 px-2 py-1 backdrop-blur lg:static lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <AstroGuide compact autoSpeak withPopup />
+          <AstroPopup />
+        </div>
+      )}
 
-      <AstroGuide />
-
-      <section aria-label={`Paso ${step.number}: ${step.title}`}>
+      <section aria-label={`Paso ${step.number}: ${step.title}`} className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
         {StepView ? (
-          <StepView missionId={missionId} goNext={goNext} />
+          <Suspense fallback={<Loading />}>
+            <StepView key={step.key} missionId={missionId} goNext={goNext} />
+            <AfterStep onMounted={applyReview} />
+          </Suspense>
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-edge p-10 text-center">
             <AstroAvatar mood="hint" size={110} />
@@ -101,4 +133,24 @@ function MissionShell({ missionId }) {
       </section>
     </div>
   );
+}
+
+// Despegue, Retos y Cierre son iguales en todas las misiones; Explora y los niveles son propios.
+function ChallengesStep({ missionId, goNext }) {
+  return <MissionChallenges missionId={missionId} goNext={goNext} levels={MISSION_VIEWS[missionId].levels} />;
+}
+
+function stepComponent(key, views) {
+  if (key === 'launch') return MissionLaunch;
+  if (key === 'explore') return views.Explore;
+  if (key === 'challenges') return ChallengesStep;
+  return MissionClosing;
+}
+
+// Se monta como hermano siguiente del paso dentro del mismo Suspense: sus efectos corren después de los del paso.
+function AfterStep({ onMounted }) {
+  useEffect(() => {
+    onMounted();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }

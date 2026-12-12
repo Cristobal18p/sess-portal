@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import { plainText } from '../data/glossary';
 
 // Gestor único de voz para toda la app.
 // Capa principal: voz del navegador (Chrome y Edge traen voces en español).
@@ -48,9 +49,9 @@ if (synth) {
   synth.addEventListener?.('voiceschanged', pickVoice);
 }
 
-// Limpia emojis y símbolos que la voz leería en voz alta
+// Limpia marcas del glosario, emojis y símbolos que la voz leería en voz alta
 function cleanForSpeech(text) {
-  return String(text)
+  return plainText(text)
     .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '')
     .replace(/[→←↺•·]/g, ' ')
     .replace(/\s+/g, ' ')

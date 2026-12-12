@@ -15,6 +15,17 @@ export const ASTRO = {
   journalEmpty: { id: 'astro-journal-empty', text: 'Tu diario está vacío. ¡Explora para llenarlo!' },
   resetConfirm: { id: 'astro-reset-confirm', text: '¿Borramos todo y empezamos de nuevo?' },
   aboutIntro: { id: 'astro-about-intro', text: 'Aquí te cuento cómo llega esta app a tu pantalla.' },
+  materialsIntro: { id: 'astro-materials-intro', text: 'Estos juegos los hizo nuestro equipo. ¡Úsalos cuando quieras!' },
+  badgeCurious: { id: 'astro-badge-curious', text: '¡Ganaste la insignia Explorador curioso 🧩! Abriste todos los materiales del equipo.' },
+  // Comunes a todas las misiones
+  tryAgain: { id: 'astro-try-again', text: 'Casi. ¡Inténtalo otra vez!' },
+  goodMove: { id: 'astro-good-move', text: '¡Muy bien!' },
+  idleExplore: { id: 'astro-idle-explore', text: '¿Qué falta por descubrir? Busca los que brillan.' },
+  demoAgain: { id: 'astro-demo-again', text: 'Mira cómo se juega. ¡Ahora tú!' },
+  needHint: { id: 'astro-need-hint', text: '¿Te ayudo? Toca el botón de pista.' },
+  levelLocked: { id: 'astro-level-locked', text: 'Primero supera el nivel anterior.' },
+  closingAsk: { id: 'astro-closing-ask', text: '¿Cambiaste de idea con esta misión?' },
+  newDiscovery: (title, text, extra = '') => ({ id: null, text: `¡${title}! ${text}${extra ? ` ${extra}` : ''}` }),
 };
 
 export const ONBOARDING = [

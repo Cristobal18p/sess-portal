@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { Check, Lock, Star } from 'lucide-react';
 import { useSession } from '../context/SessionContext';
 import { STOPS } from '../data/routeData';
+import { MISSIONS } from '../data/missionsData';
 import { ASTRO } from '../data/astroLines';
 import AstroGuide from '../components/astro/AstroGuide';
 import AstroAvatar from '../components/astro/AstroAvatar';
@@ -59,15 +60,22 @@ export default function ExplorationMap() {
   };
 
   const starsOf = (stop) => (stop.kind === 'mission' ? progress.missions[stop.id].stars : null);
+  // Descubrimientos de la parada: "4/9 🔭" (solo misiones con contenido)
+  const discOf = (stop) => {
+    const total = stop.kind === 'mission' ? MISSIONS[stop.id]?.discoveries.length ?? 0 : 0;
+    return total ? { found: progress.missions[stop.id].discoveries.length, total } : null;
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
       <AstroGuide />
 
       <h1 className="sr-only">Mapa de exploración</h1>
 
       {/* Mapa (pantallas medianas y grandes) */}
-      <div className="relative hidden aspect-[2/1] w-full overflow-hidden rounded-3xl border border-edge bg-card/50 md:block">
+      {/* En computadora el mapa conserva su proporción 2:1 y se ajusta al alto disponible */}
+      <div className="hidden md:block lg:min-h-0 lg:flex-1 lg:[container-type:size]">
+      <div className="relative mx-auto aspect-[2/1] w-full overflow-hidden rounded-3xl border border-edge bg-card/50 lg:w-[min(100cqw,200cqh)]">
         <svg viewBox="0 0 1000 500" className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
             <linearGradient id="route" x1="0" x2="1">
@@ -88,6 +96,7 @@ export default function ExplorationMap() {
           const done = isStopCompleted(stop.id);
           const isCurrent = currentStop?.id === stop.id;
           const stars = starsOf(stop);
+          const disc = discOf(stop);
           return (
             <div
               key={stop.id}
@@ -124,10 +133,17 @@ export default function ExplorationMap() {
                 <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">Parada {stop.number}</p>
                 <p className="font-extrabold leading-tight">{stop.title}</p>
                 {stars !== null && (
-                  <p className="mt-0.5 flex gap-0.5 text-astro" aria-label={`${stars} de 3 estrellas`}>
-                    {[1, 2, 3].map((n) => (
-                      <Star key={n} size={16} fill={n <= stars ? 'currentColor' : 'none'} aria-hidden="true" />
-                    ))}
+                  <p className="mt-0.5 flex items-center gap-2">
+                    <span className="flex gap-0.5 text-astro" aria-label={`${stars} de 3 estrellas`}>
+                      {[1, 2, 3].map((n) => (
+                        <Star key={n} size={16} fill={n <= stars ? 'currentColor' : 'none'} aria-hidden="true" />
+                      ))}
+                    </span>
+                    {disc && (
+                      <span className="text-xs font-bold text-success" aria-label={`${disc.found} de ${disc.total} descubrimientos`}>
+                        {disc.found}/{disc.total} 🔭
+                      </span>
+                    )}
                   </p>
                 )}
               </div>
@@ -135,12 +151,14 @@ export default function ExplorationMap() {
           );
         })}
       </div>
+      </div>
 
       {/* Lista (pantallas pequeñas) */}
       <ol className="grid gap-3 md:hidden">
         {STOPS.map((stop, i) => {
           const unlocked = isStopUnlocked(stop.id);
           const done = isStopCompleted(stop.id);
+          const disc = discOf(stop);
           return (
             <li key={stop.id}>
               <button
@@ -153,6 +171,11 @@ export default function ExplorationMap() {
                 <span className="flex-1">
                   <span className="block text-sm font-bold text-ink-soft">Parada {stop.number}</span>
                   <span className="block text-lg font-extrabold">{stop.title}</span>
+                  {disc && (
+                    <span className="block text-sm font-bold text-success">
+                      {disc.found}/{disc.total} 🔭
+                    </span>
+                  )}
                 </span>
                 {done ? <Check className="text-success" aria-label="Completada" /> : !unlocked && <Lock aria-label="Bloqueada" />}
               </button>
