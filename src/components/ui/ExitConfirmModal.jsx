@@ -4,15 +4,15 @@ import { speak } from '../../hooks/useSpeech';
 import { useSession } from '../../context/SessionContext';
 
 // Aviso de Astro antes de salir y perder un avance que no se guarda.
-export default function ExitConfirmModal({ open, message, onStay, onLeave, stayLabel = 'Seguir aquí', leaveLabel = 'Salir' }) {
+export default function ExitConfirmModal({ open, message, onStay, onLeave, stayLabel = 'Seguir aquí', leaveLabel = 'Salir', autoSpeak = false }) {
   const stayRef = useRef(null);
   const { progress } = useSession();
 
   useEffect(() => {
     if (!open) return;
     stayRef.current?.focus();
-    if (progress.guide.voiceOn) speak(message);
-  }, [open, message, progress.guide.voiceOn]);
+    if (autoSpeak && progress.guide.voiceOn) speak(message);
+  }, [open, message, progress.guide.voiceOn, autoSpeak]);
 
   if (!open) return null;
 

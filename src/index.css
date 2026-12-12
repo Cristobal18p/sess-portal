@@ -120,6 +120,18 @@ body {
 .animate-pop { animation: pop-in 260ms ease-out both; }
 .animate-glow { animation: glow 1.6s ease-in-out infinite; }
 .svg-pulse { animation: svg-pulse 1.6s ease-in-out infinite; }
+@keyframes svg-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.svg-bounce { animation: svg-bounce 0.9s ease-in-out infinite; transform-box: fill-box; }
+@keyframes wrong-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.animate-wrong { animation: wrong-shake 380ms ease-in-out; }
+.animate-ring { animation: glow 1.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

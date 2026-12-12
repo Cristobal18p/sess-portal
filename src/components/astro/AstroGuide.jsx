@@ -16,22 +16,23 @@ function userHasInteracted() {
 }
 
 // Astro fijo en la cabecera de cada área, con su globo de diálogo.
-// Lee automáticamente cada mensaje nuevo si la voz está activada.
-export default function AstroGuide({ compact = false }) {
+// autoSpeak: lee solo cada mensaje nuevo (únicamente dentro de las misiones, si la voz está activada).
+// Fuera de las misiones el estudiante escucha con el botón 🔊.
+export default function AstroGuide({ compact = false, autoSpeak = false }) {
   const { astro, progress } = useSession();
   const { speak, speaking } = useSpeech();
   const voiceOn = progress.guide.voiceOn;
 
   useEffect(() => {
-    if (voiceOn && astro.text && userHasInteracted()) speak(astro.text);
-  }, [astro.key, voiceOn]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (autoSpeak && voiceOn && astro.text && userHasInteracted()) speak(astro.text);
+  }, [astro.key, voiceOn, autoSpeak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="flex items-center gap-3 sm:gap-4" aria-live="polite">
-      <AstroAvatar mood={astro.mood} talking={speaking} size={compact ? 64 : 92} />
+      <AstroAvatar mood={astro.mood} talking={speaking} size={compact ? 52 : 92} />
       <div
         key={astro.key}
-        className={`animate-pop relative flex flex-1 items-start gap-3 rounded-2xl border-2 bg-card px-4 py-3 shadow-lg ${MOOD_STYLES[astro.mood] ?? MOOD_STYLES.idle}`}
+        className={`animate-pop relative flex flex-1 items-center gap-3 rounded-2xl border-2 bg-card px-4 ${compact ? 'py-2' : 'py-3'} shadow-lg ${MOOD_STYLES[astro.mood] ?? MOOD_STYLES.idle}`}
       >
         <span
           aria-hidden="true"

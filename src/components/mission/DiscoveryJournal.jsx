@@ -5,6 +5,7 @@ import { MISSIONS } from '../../data/missionsData';
 import { MISSION_IDS, STOP_BY_ID } from '../../data/routeData';
 import { ASTRO } from '../../data/astroLines';
 import SpeakButton from '../ui/SpeakButton';
+import PlanetPhoto from './PlanetPhoto';
 
 // Panel lateral con las tarjetas descubiertas. Las que faltan se ven como "¿?" con una pista.
 export default function DiscoveryJournal({ open, onClose }) {
@@ -68,7 +69,11 @@ export default function DiscoveryJournal({ open, onClose }) {
                   {mission.discoveries.map((d) =>
                     found.includes(d.id) ? (
                       <li key={d.id} className="flex items-start gap-3 rounded-2xl border border-edge bg-card p-3">
-                        <span className="text-2xl" aria-hidden="true">{d.icon}</span>
+                        {d.body ? (
+                          <PlanetPhoto body={d.body} size={48} />
+                        ) : (
+                          <span className="text-2xl" aria-hidden="true">{d.icon}</span>
+                        )}
                         <div className="flex-1">
                           <p className="font-bold">{d.title}</p>
                           <p className="text-ink-soft">{d.text}</p>

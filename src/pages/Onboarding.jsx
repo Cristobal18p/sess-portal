@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useSession } from '../context/SessionContext';
 import { useSpeech } from '../hooks/useSpeech';
@@ -6,21 +6,16 @@ import { ONBOARDING } from '../data/astroLines';
 import AstroAvatar from '../components/astro/AstroAvatar';
 import SpeakButton from '../components/ui/SpeakButton';
 
-const VOICE_QUESTION = '¿Quieres que te lea todo en voz alta?';
+const VOICE_QUESTION = 'En las misiones, ¿quieres que te lea en voz alta?';
 
 export default function Onboarding() {
   const navigate = useNavigate();
-  const { dispatch, progress } = useSession();
-  const { speak, speaking, hasSpanish, supported } = useSpeech();
+  const { dispatch } = useSession();
+  const { speaking, hasSpanish, supported } = useSpeech();
   const [index, setIndex] = useState(0);
   const isVoiceStep = index === ONBOARDING.length;
   const slide = ONBOARDING[index];
   const line = isVoiceStep ? VOICE_QUESTION : `${slide.title}. ${slide.text}`;
-
-  // Leer cada pantalla (la persona ya hizo clic en ¡Comenzar!, así que el audio está permitido)
-  useEffect(() => {
-    if (progress.guide.voiceOn) speak(line);
-  }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = (voiceOn) => {
     dispatch({ type: 'SET_VOICE', on: voiceOn });

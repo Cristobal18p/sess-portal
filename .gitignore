@@ -7,3 +7,6 @@ dist
 
 # Documentación local (no se sube por ahora)
 *.md
+
+# Originales de imágenes (pesados, no se suben)
+recursos/

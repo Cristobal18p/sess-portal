@@ -1,4 +1,10 @@
-// Registro de las vistas de cada misión. Cada misión exporta un componente por paso:
-// { launch, explore, challenges, closing }. Se agregan módulo por módulo.
+// Registro de las partes propias de cada misión: el simulador del paso Explora y los 3 niveles de Retos.
+// Despegue, la estructura de Retos y Cierre son comunes (components/mission).
+import OrbitalExplore from './orbital/OrbitalExplore';
+import OrderPlanets from './orbital/OrderPlanets';
+import PlanetRace from './orbital/PlanetRace';
+import WhoAmI from './orbital/WhoAmI';
 
-export const MISSION_VIEWS = {};
+export const MISSION_VIEWS = {
+  orbital: { Explore: OrbitalExplore, levels: [OrderPlanets, PlanetRace, WhoAmI] },
+};

@@ -1,0 +1,30 @@
+import { FACT_VISUALS } from '../facts';
+import SpeakButton from '../ui/SpeakButton';
+import PlanetPhoto from './PlanetPhoto';
+
+// Tarjeta visual de un descubrimiento: foto real + animación del dato + texto corto.
+// fill: ocupa todo el alto disponible (la animación se ajusta). compact: sin animación (Cierre).
+export default function DiscoveryCard({ discovery, compact = false, fill = false }) {
+  const Visual = compact ? null : FACT_VISUALS[discovery.id];
+  return (
+    <article className={`animate-pop flex flex-col gap-2 rounded-2xl border border-edge bg-space p-3 ${fill ? 'lg:h-full' : ''}`}>
+      <header className="flex items-center gap-3">
+        {discovery.body ? (
+          <PlanetPhoto body={discovery.body} size={compact ? 56 : 76} showCredit={!compact} />
+        ) : (
+          <span className="text-4xl" aria-hidden="true">{discovery.icon}</span>
+        )}
+        <h3 className="flex-1 text-lg font-extrabold leading-tight">{discovery.title}</h3>
+      </header>
+      {Visual && (
+        <div className={`rounded-xl bg-card/70 p-1 ${fill ? 'lg:min-h-0 lg:flex-1' : ''}`}>
+          <Visual />
+        </div>
+      )}
+      <div className="flex items-start gap-2">
+        <p className="flex-1 text-ink-soft">{discovery.text}</p>
+        <SpeakButton text={`${discovery.title}. ${discovery.text}`} size="sm" />
+      </div>
+    </article>
+  );
+}

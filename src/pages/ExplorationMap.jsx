@@ -61,13 +61,15 @@ export default function ExplorationMap() {
   const starsOf = (stop) => (stop.kind === 'mission' ? progress.missions[stop.id].stars : null);
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
       <AstroGuide />
 
       <h1 className="sr-only">Mapa de exploración</h1>
 
       {/* Mapa (pantallas medianas y grandes) */}
-      <div className="relative hidden aspect-[2/1] w-full overflow-hidden rounded-3xl border border-edge bg-card/50 md:block">
+      {/* En computadora el mapa conserva su proporción 2:1 y se ajusta al alto disponible */}
+      <div className="hidden md:block lg:min-h-0 lg:flex-1 lg:[container-type:size]">
+      <div className="relative mx-auto aspect-[2/1] w-full overflow-hidden rounded-3xl border border-edge bg-card/50 lg:w-[min(100cqw,200cqh)]">
         <svg viewBox="0 0 1000 500" className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
             <linearGradient id="route" x1="0" x2="1">
@@ -134,6 +136,7 @@ export default function ExplorationMap() {
             </div>
           );
         })}
+      </div>
       </div>
 
       {/* Lista (pantallas pequeñas) */}

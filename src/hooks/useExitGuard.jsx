@@ -23,6 +23,7 @@ export function useExitGuard(when, message = ASTRO.exitWarning.text) {
   return (
     <ExitConfirmModal
       open={blocker.state === 'blocked'}
+      autoSpeak
       message={message}
       onStay={() => blocker.reset?.()}
       onLeave={() => blocker.proceed?.()}

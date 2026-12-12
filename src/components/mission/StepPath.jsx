@@ -15,7 +15,7 @@ export default function StepPath({ active, reached, completed, teacherMode, onSe
               type="button"
               onClick={() => onSelect(step.number, open)}
               aria-current={isActive ? 'step' : undefined}
-              className={`flex w-full items-center justify-center gap-2 rounded-2xl border-2 px-2 py-2.5 font-extrabold transition ${
+              className={`flex w-full items-center justify-center gap-2 rounded-2xl border-2 px-2 py-2 font-extrabold transition ${
                 isActive ? 'bg-space text-ink' : open ? 'bg-card text-ink-soft hover:text-ink' : 'bg-card/50 text-ink-soft/60'
               }`}
               style={{ borderColor: isActive ? color : 'var(--color-edge)' }}
