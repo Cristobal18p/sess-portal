@@ -6,6 +6,7 @@ import { ASTRO } from '../data/astroLines';
 import { MISSION_STEPS, STOPS } from '../data/routeData';
 import { FUN_FACTS, GENERAL_GOAL, GOALS, STEP_INFO, TOPICS } from '../data/homeData';
 import AstroAvatar from '../components/astro/AstroAvatar';
+import OptionalTag from '../components/ui/OptionalTag';
 
 // Página de inicio introductoria: portada, objetivos, temas del viaje, pasos de cada misión y datos curiosos.
 // Sin voz (fuera de las misiones).
@@ -167,10 +168,12 @@ export default function Home() {
           🧩
         </span>
         <div className="flex-1 text-center sm:text-left">
-          <h2 id="materials-title" className="text-2xl font-extrabold">
-            Nuestros materiales
+          <h2 id="materials-title" className="flex flex-wrap items-center justify-center gap-2 text-2xl font-extrabold sm:justify-start">
+            Nuestros materiales <OptionalTag />
           </h2>
-          <p className="text-ink-soft">Juegos extra, un crucigrama y una autoevaluación hechos por nuestro equipo. Úsalos cuando quieras.</p>
+          <p className="text-ink-soft">
+            Juegos extra, un crucigrama y una autoevaluación hechos por nuestro equipo. Son opcionales: úsalos si deseas descubrir más.
+          </p>
         </div>
         <Link
           to="/materiales"

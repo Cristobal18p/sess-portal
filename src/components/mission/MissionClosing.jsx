@@ -11,6 +11,9 @@ import NextStepButton from './NextStepButton';
 import AutoNext from '../ui/AutoNext';
 import RealClip from './RealClip';
 import DiscoveryCard from './DiscoveryCard';
+import PracticeCard from '../materials/PracticeCard';
+import { MATERIAL_BY_ID, MISSION_PRACTICE } from '../../data/materialsData';
+import { useMaterialViewer } from '../../hooks/useMaterialViewer';
 
 // Paso 4 · Cierre: comparar la idea inicial con lo descubierto y reflexionar. No hay ejercicio.
 export default function MissionClosing({ missionId }) {
@@ -23,6 +26,9 @@ export default function MissionClosing({ missionId }) {
   const recap = closing.recap(answerLabel ?? '?');
   const { narrate, speaking } = useNarration();
   const [justDone, setJustDone] = useState(false); // la misión se cumplió en esta visita
+  const [counting, setCounting] = useState(true); // cuenta regresiva al mapa (se detiene con "Quedarme aquí" o al abrir un juego)
+  const { openMaterial, viewer, isOpen } = useMaterialViewer();
+  const practice = MATERIAL_BY_ID[MISSION_PRACTICE[missionId]];
 
   useEffect(() => {
     narrate(state.completed ? closing.done.text : `${recap} ${ASTRO.closingAsk.text}`);
@@ -38,30 +44,43 @@ export default function MissionClosing({ missionId }) {
 
   const cards = closing.keyDiscoveries.map((id) => discoveryById(missionId, id)).filter(Boolean);
 
+  // En pantallas grandes, dos columnas que llenan el alto: a la izquierda el mensaje, lo más importante, la pregunta o
+  // "¡Misión cumplida!" y la práctica; a la derecha el video, que toma todo el alto para verse grande también en laptop.
+  // Sin video, todo va en una sola columna.
+  const wide = clipOk;
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-4 rounded-3xl border-2 border-edge bg-card px-5 py-3">
-        <AstroAvatar mood={state.completed ? 'celebrate' : 'idle'} talking={speaking} size={64} />
-        <p className="flex-1 text-xl font-bold leading-snug">{recap}</p>
+    <div
+      className={
+        wide
+          ? 'flex flex-col gap-4 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto_auto] lg:gap-x-4 lg:gap-y-2.5'
+          : 'space-y-4'
+      }
+    >
+      <div className="flex items-center gap-3 rounded-3xl border-2 border-edge bg-card px-4 py-1.5">
+        <AstroAvatar mood={state.completed ? 'celebrate' : 'idle'} talking={speaking} size={52} />
+        <p className="flex-1 text-lg font-bold leading-snug">{recap}</p>
         <SpeakButton text={recap} />
       </div>
 
-      <div className={clipOk ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]' : ''}>
-        <div>
-          <h2 className="mb-2 text-lg font-extrabold">Lo más importante de esta misión</h2>
-          <ul className={`grid gap-3 sm:grid-cols-3 ${clipOk ? 'lg:grid-cols-1 lg:gap-2' : ''}`}>
-            {cards.map((d) => (
-              <li key={d.id}>
-                <DiscoveryCard discovery={d} compact />
-              </li>
-            ))}
-          </ul>
-        </div>
-        {clipOk && <RealClip clip={closing.clip} onMissing={() => setClipOk(false)} />}
+      <div className="lg:min-h-0 lg:overflow-y-auto">
+        <h2 className="mb-1 text-sm font-black uppercase tracking-wide text-control">Lo más importante de esta misión</h2>
+        <ul className={`grid gap-3 sm:grid-cols-3 ${wide ? 'lg:grid-cols-1 lg:gap-1.5' : ''}`}>
+          {cards.map((d) => (
+            <li key={d.id}>
+              <DiscoveryCard discovery={d} compact />
+            </li>
+          ))}
+        </ul>
       </div>
 
+      {wide && (
+        <div className="lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:min-h-0">
+          <RealClip clip={closing.clip} onMissing={() => setClipOk(false)} />
+        </div>
+      )}
+
       {!state.completed ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-astro/50 bg-card p-5 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-astro/50 bg-card p-4 text-center">
           <p className="text-xl font-extrabold">{ASTRO.closingAsk.text}</p>
           <div className="flex flex-wrap justify-center gap-3">
             <button
@@ -81,23 +100,34 @@ export default function MissionClosing({ missionId }) {
           </div>
         </div>
       ) : (
-        <div className="animate-pop flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-3xl border-2 border-success/60 bg-success/10 p-4 text-center">
-          <span className="text-5xl" aria-hidden="true">🏆</span>
-          <p className="text-2xl font-black text-success">¡Misión cumplida!</p>
-          <p className="flex gap-1 text-astro" aria-label={`${state.stars} de 3 estrellas`}>
-            {[1, 2, 3].map((n) => (
-              <Star key={n} size={28} fill={n <= state.stars ? 'currentColor' : 'none'} aria-hidden="true" />
-            ))}
-          </p>
-          {justDone ? (
-            <div className="w-full max-w-md">
-              <AutoNext to="el mapa, a la siguiente parada" onGo={() => navigate('/mapa')} />
+        <div className="animate-pop flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-3xl border-2 border-success/60 bg-success/10 px-3 py-2.5 text-center">
+          <div className="flex items-center gap-2">
+            <span className="text-3xl" aria-hidden="true">
+              🏆
+            </span>
+            <p className="text-xl font-black leading-tight text-success">¡Misión cumplida!</p>
+            <p className="flex gap-1 text-astro" aria-label={`${state.stars} de 3 estrellas`}>
+              {[1, 2, 3].map((n) => (
+                <Star key={n} size={20} fill={n <= state.stars ? 'currentColor' : 'none'} aria-hidden="true" />
+              ))}
+            </p>
+          </div>
+          {justDone && counting ? (
+            <div className="basis-full">
+              <AutoNext to="el mapa" onGo={() => navigate('/mapa')} paused={isOpen} compact onStop={() => setCounting(false)} />
             </div>
           ) : (
-            <NextStepButton label="Volver al mapa" onClick={() => navigate('/mapa')} small />
+            <NextStepButton label={justDone ? 'Ir al mapa' : 'Volver al mapa'} onClick={() => navigate('/mapa')} small />
           )}
         </div>
       )}
+
+      {state.completed && practice && (
+        <PracticeCard title="Si deseas descubrir más 🧩" actions={[{ id: practice.id, label: 'Jugar ahora' }]} onOpen={openMaterial}>
+          Juego extra de nuestro equipo: <strong className="text-ink">{practice.title}</strong>
+        </PracticeCard>
+      )}
+      {viewer}
     </div>
   );
 }

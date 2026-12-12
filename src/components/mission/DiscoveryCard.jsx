@@ -7,15 +7,40 @@ import PlanetPhoto from './PlanetPhoto';
 // fill: ocupa todo el alto disponible (la animación se ajusta). compact: sin animación (Cierre).
 // body: cuerpo que se acaba de tocar (cambia la foto y la animación, por ejemplo el planeta escaneado).
 export default function DiscoveryCard({ discovery, compact = false, fill = false, body }) {
-  const Visual = compact ? null : FACT_VISUALS[discovery.id];
+  const Visual = FACT_VISUALS[discovery.id];
   const photoBody = body ?? discovery.body;
+  if (compact) {
+    // Cierre: foto a un lado y título + texto al otro, para que el paso quepa sin desplazarse
+    return (
+      <article className="animate-pop flex items-start gap-3 rounded-2xl border border-edge bg-space px-3 py-2.5">
+        {photoBody ? (
+          <PlanetPhoto body={photoBody} size={48} showCredit={false} />
+        ) : (
+          <span className="text-3xl" aria-hidden="true">
+            {discovery.icon}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <h3 className="font-extrabold leading-tight">
+            <RichText text={discovery.title} />
+          </h3>
+          <p className="text-ink-soft leading-snug">
+            <RichText text={discovery.text} />
+          </p>
+        </div>
+        <SpeakButton text={`${discovery.title}. ${discovery.text}`} size="sm" />
+      </article>
+    );
+  }
   return (
     <article className={`animate-pop flex flex-col gap-2 rounded-2xl border border-edge bg-space p-3 ${fill ? 'lg:h-full' : ''}`}>
       <header className="flex items-center gap-3">
         {photoBody ? (
-          <PlanetPhoto body={photoBody} size={compact ? 56 : 76} showCredit={!compact} />
+          <PlanetPhoto body={photoBody} size={76} showCredit />
         ) : (
-          <span className="text-4xl" aria-hidden="true">{discovery.icon}</span>
+          <span className="text-4xl" aria-hidden="true">
+            {discovery.icon}
+          </span>
         )}
         <h3 className="flex-1 text-lg font-extrabold leading-tight">
           <RichText text={discovery.title} />

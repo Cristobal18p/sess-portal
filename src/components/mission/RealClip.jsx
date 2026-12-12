@@ -29,7 +29,7 @@ export default function RealClip({ clip, onMissing }) {
   };
 
   return (
-    <figure className="animate-pop flex flex-col gap-2 rounded-3xl border-2 border-control/50 bg-card p-3">
+    <figure className="animate-pop flex flex-col gap-2 rounded-3xl border-2 border-control/50 bg-card p-3 lg:h-full lg:min-h-0">
       <figcaption className="flex items-center gap-2 text-lg font-extrabold">
         <Clapperboard size={20} className="text-control" aria-hidden="true" /> Así se ve de verdad
         {duration && <span className="ml-auto rounded-lg bg-space px-2 py-0.5 text-sm font-bold text-ink-soft">{mmss(duration)} min</span>}
@@ -42,7 +42,7 @@ export default function RealClip({ clip, onMissing }) {
         preload="metadata"
         onError={hide}
         onLoadedMetadata={onMeta}
-        className="aspect-video w-full rounded-2xl bg-black object-contain"
+        className="aspect-video w-full rounded-2xl bg-black object-contain lg:aspect-auto lg:min-h-0 lg:flex-1"
         aria-label={clip.caption}
       >
         <track kind="captions" src={clip.captions} srcLang="es" label="Español" default />

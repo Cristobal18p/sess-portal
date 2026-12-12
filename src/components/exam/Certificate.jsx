@@ -17,7 +17,7 @@ const FEELING_REPLY = {
 
 // Certificado: autoevaluación (no se guarda) → nombre (no se guarda) → PDF.
 // Solo se muestra con la ruta completa, así que siempre lleva las 12 estrellas.
-export default function Certificate({ score }) {
+export default function Certificate({ score, onSaved }) {
   const [feeling, setFeeling] = useState(null);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,13 +32,14 @@ export default function Certificate({ score }) {
     try {
       await downloadCertificate({ name: finalName, score, stars: TOTAL_STARS, astroSvg: astroRef.current?.querySelector('svg') });
       setSaved(true);
+      onSaved?.();
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section className="animate-pop flex flex-col gap-4 rounded-3xl border-2 border-astro/60 bg-card p-5" aria-label="Tu certificado">
+    <section className="animate-pop flex flex-col gap-3 rounded-3xl border-2 border-astro/60 bg-card p-5" aria-label="Tu certificado">
       <div className="flex items-center gap-3">
         <span ref={astroRef}>
           <AstroAvatar mood="celebrate" size={64} />
@@ -59,7 +60,9 @@ export default function Certificate({ score }) {
                 feeling === f.id ? 'border-control bg-control/15' : 'border-edge bg-space hover:border-ink-soft'
               }`}
             >
-              <span className="text-3xl" aria-hidden="true">{f.emoji}</span>
+              <span className="text-3xl" aria-hidden="true">
+                {f.emoji}
+              </span>
               {f.label}
             </button>
           ))}
@@ -91,8 +94,10 @@ export default function Certificate({ score }) {
               <Download size={20} aria-hidden="true" /> {busy ? 'Preparando…' : 'Descargar certificado'}
             </button>
           </div>
-          <p className="text-sm text-ink-soft">Tu nombre no se guarda: solo se usa para crear el PDF.</p>
-          {saved && <p className="font-bold text-success">¡Listo! Revisa tus descargas. 🚀</p>}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p className="text-sm text-ink-soft">Tu nombre no se guarda: solo se usa para crear el PDF.</p>
+            {saved && <p className="font-bold text-success">¡Listo! Revisa tus descargas. 🚀</p>}
+          </div>
         </form>
       )}
     </section>

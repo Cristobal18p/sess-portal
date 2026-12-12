@@ -66,3 +66,16 @@ export const MATERIALS = [
     link: 'https://docs.google.com/forms/d/e/1FAIpQLSf8vUDbwEXPDm1LtjluOEvi0ksBYphqGBnMMIgqSdYcfNN2uw/viewform',
   },
 ];
+
+export const MATERIAL_BY_ID = Object.fromEntries(MATERIALS.map((m) => [m.id, m]));
+export const TOTAL_MATERIALS = MATERIALS.length;
+
+// Juego extra que se ofrece en el Cierre de cada misión
+export const MISSION_PRACTICE = { orbital: 'order', sorter: 'match', eclipse: 'crossword', gravity: 'mission' };
+
+// Insignia "Explorador curioso": se gana con solo abrir todos los materiales. Es un premio extra:
+// no cambia lo que pide el certificado.
+export const CURIOUS_BADGE = { emoji: '🧩', title: 'Explorador curioso' };
+
+// Cuántos materiales distintos se abrieron (ignora ids que ya no existan)
+export const countOpened = (extrasOpened = []) => extrasOpened.filter((id) => MATERIAL_BY_ID[id]).length;

@@ -16,6 +16,7 @@ export const ASTRO = {
   resetConfirm: { id: 'astro-reset-confirm', text: '¿Borramos todo y empezamos de nuevo?' },
   aboutIntro: { id: 'astro-about-intro', text: 'Aquí te cuento cómo llega esta app a tu pantalla.' },
   materialsIntro: { id: 'astro-materials-intro', text: 'Estos juegos los hizo nuestro equipo. ¡Úsalos cuando quieras!' },
+  badgeCurious: { id: 'astro-badge-curious', text: '¡Ganaste la insignia Explorador curioso 🧩! Abriste todos los materiales del equipo.' },
   // Comunes a todas las misiones
   tryAgain: { id: 'astro-try-again', text: 'Casi. ¡Inténtalo otra vez!' },
   goodMove: { id: 'astro-good-move', text: '¡Muy bien!' },

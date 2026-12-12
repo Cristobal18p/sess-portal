@@ -11,6 +11,8 @@ import AstroAvatar from '../components/astro/AstroAvatar';
 import SpeakButton from '../components/ui/SpeakButton';
 import Certificate from '../components/exam/Certificate';
 import AutoNext from '../components/ui/AutoNext';
+import PracticeCard from '../components/materials/PracticeCard';
+import { useMaterialViewer } from '../hooks/useMaterialViewer';
 
 export default function Exam() {
   return (
@@ -74,7 +76,7 @@ function ExamShell() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+    <div className={`mx-auto flex w-full flex-col gap-4 ${phase === 'certificate' ? 'max-w-4xl' : 'max-w-3xl'}`}>
       {guard}
       <div className="flex flex-wrap items-center gap-3">
         <Link
@@ -225,9 +227,7 @@ function Result({ score, answers, attempt, onRetry, onCertificate }) {
     if (passed && certificateEligible) return { to: 'tu certificado', go: onCertificate };
     if (passed) {
       // Aprobó, pero le falta algo de la ruta: la primera misión incompleta (retos o descubrimientos)
-      const id = MISSION_IDS.find(
-        (m) => progress.missions[m].stars < 3 || progress.missions[m].discoveries.length < MISSIONS[m].discoveries.length,
-      );
+      const id = MISSION_IDS.find((m) => progress.missions[m].stars < 3 || progress.missions[m].discoveries.length < MISSIONS[m].discoveries.length);
       if (!id) return null;
       const stop = STOP_BY_ID[id];
       const needsStars = progress.missions[id].stars < 3;
@@ -262,13 +262,17 @@ function Result({ score, answers, attempt, onRetry, onCertificate }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className={`animate-pop flex flex-col items-center gap-3 rounded-3xl border-2 bg-card p-6 text-center ${passed ? 'border-success/60' : 'border-alert/60'}`}>
+      <div
+        className={`animate-pop flex flex-col items-center gap-3 rounded-3xl border-2 bg-card p-6 text-center ${passed ? 'border-success/60' : 'border-alert/60'}`}
+      >
         <AstroAvatar mood={passed ? 'celebrate' : 'hint'} size={110} />
         <p className="text-5xl font-black">
           <span className={passed ? 'text-success' : 'text-astro'}>{score}</span>
           <span className="text-ink-soft"> / 10</span>
         </p>
-        <p className="text-2xl font-black">{passed ? '¡Aprobaste el examen final!' : `¡Buen intento! Necesitas ${PASSING_SCORE} para el certificado.`}</p>
+        <p className="text-2xl font-black">
+          {passed ? '¡Aprobaste el examen final!' : `¡Buen intento! Necesitas ${PASSING_SCORE} para el certificado.`}
+        </p>
         {progress.bestExamScore > score && <p className="text-ink-soft">Tu mejor puntaje sigue siendo {progress.bestExamScore} de 10.</p>}
       </div>
 
@@ -318,16 +322,34 @@ function Result({ score, answers, attempt, onRetry, onCertificate }) {
   );
 }
 
+// Después de descargar el certificado se ofrece la autoevaluación (anónima)
 function CertificateStep() {
   const { progress } = useSession();
+  const [saved, setSaved] = useState(false);
+  const { openMaterial, viewer } = useMaterialViewer();
+  const back = (
+    <Link
+      to="/mapa"
+      className="flex items-center justify-center rounded-2xl border-2 border-edge px-6 py-3 text-lg font-bold text-ink-soft hover:bg-edge"
+    >
+      Volver al mapa
+    </Link>
+  );
   return (
-    <div className="flex flex-col gap-4">
-      <Certificate score={progress.bestExamScore ?? PASSING_SCORE} />
-      <div className="flex justify-center">
-        <Link to="/mapa" className="rounded-2xl border-2 border-edge px-6 py-3 text-lg font-bold text-ink-soft hover:bg-edge">
-          Volver al mapa
-        </Link>
-      </div>
+    <div className="flex flex-col gap-3">
+      <Certificate score={progress.bestExamScore ?? PASSING_SCORE} onSaved={() => setSaved(true)} />
+      {saved ? (
+        // Encuesta y "Volver al mapa" en una sola fila para que todo quepa sin desplazarse
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <PracticeCard title="¿Cómo te fue en la misión? 💬" actions={[{ id: 'self', label: 'Responder' }]} onOpen={openMaterial}>
+            Cuéntanos en una encuesta corta. Es anónima: no pide tu nombre.
+          </PracticeCard>
+          {back}
+        </div>
+      ) : (
+        <div className="flex justify-center">{back}</div>
+      )}
+      {viewer}
     </div>
   );
 }
