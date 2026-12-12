@@ -6,7 +6,7 @@ import { MISSION_IDS, STOP_BY_ID } from '../../data/routeData';
 import { ASTRO } from '../../data/astroLines';
 import SpeakButton from '../ui/SpeakButton';
 import RichText from '../ui/RichText';
-import OptionalTag from '../ui/OptionalTag';
+import ExtraTag from '../ui/ExtraTag';
 import PlanetPhoto from './PlanetPhoto';
 import { CURIOUS_BADGE, TOTAL_MATERIALS, countOpened } from '../../data/materialsData';
 
@@ -57,7 +57,7 @@ export default function DiscoveryJournal({ open, onClose }) {
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
           <section aria-label="Insignias">
             <h3 className="mb-2 flex items-center gap-2 font-extrabold text-astro">
-              🎖️ Insignias <OptionalTag />
+              🎖️ Insignias <ExtraTag />
             </h3>
             {opened === TOTAL_MATERIALS ? (
               <p className="flex items-center gap-3 rounded-2xl border-2 border-success/60 bg-success/10 p-3 font-bold">

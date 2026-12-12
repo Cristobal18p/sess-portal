@@ -99,7 +99,7 @@ function MythOrFact() {
           </div>
           <div className="sm:col-span-2">
             <PracticeCard
-              title="Si deseas repasar antes del examen 📚"
+              title="Repasa antes del examen 📚"
               actions={[
                 { id: 'infographic', label: 'Ver infografía' },
                 { id: 'myth', label: 'Jugar' },

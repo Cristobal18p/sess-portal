@@ -5,7 +5,7 @@ import { ASTRO } from '../data/astroLines';
 import { CURIOUS_BADGE, MATERIALS, TOTAL_MATERIALS, countOpened } from '../data/materialsData';
 import { useMaterialViewer } from '../hooks/useMaterialViewer';
 import AstroGuide from '../components/astro/AstroGuide';
-import OptionalTag from '../components/ui/OptionalTag';
+import ExtraTag from '../components/ui/ExtraTag';
 
 // 🧩 Materiales: actividades elaboradas por el equipo en otras plataformas. Opcionales (no dan estrellas).
 // Todas se abren en una ventana dentro de la app, con opción de abrirlas en otra pestaña.
@@ -28,9 +28,9 @@ export default function Materials() {
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1 basis-[20rem]">
           <h1 className="flex flex-wrap items-center gap-3 text-3xl font-black">
-            Nuestros materiales 🧩 <OptionalTag />
+            Nuestros materiales 🧩 <ExtraTag />
           </h1>
-          <p className="mt-1 text-ink-soft">Recursos adicionales por si deseas descubrir más. La ruta no depende de ellos.</p>
+          <p className="mt-1 text-ink-soft">Juegos, infografía y encuesta para seguir aprendiendo a tu ritmo.</p>
         </div>
 
         <div className="flex flex-1 basis-[22rem] flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-edge bg-card px-4 py-3 lg:max-w-md">

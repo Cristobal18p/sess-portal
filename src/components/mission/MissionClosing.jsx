@@ -123,7 +123,7 @@ export default function MissionClosing({ missionId }) {
       )}
 
       {state.completed && practice && (
-        <PracticeCard title="Si deseas descubrir más 🧩" actions={[{ id: practice.id, label: 'Jugar ahora' }]} onOpen={openMaterial}>
+        <PracticeCard title="Practica con un juego 🧩" actions={[{ id: practice.id, label: 'Jugar ahora' }]} onOpen={openMaterial}>
           Juego extra de nuestro equipo: <strong className="text-ink">{practice.title}</strong>
         </PracticeCard>
       )}
