@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, Star } from 'lucide-react';
 import { useSession } from '../context/SessionContext';
@@ -45,15 +45,15 @@ function MissionShell({ missionId }) {
     if (!views) setAstro('idle', ASTRO.missionSoon);
   }, [views, setAstro]);
 
-  // Corre después de los efectos del paso, así el mensaje del repaso queda a la vista
-  useEffect(() => {
-    if (!sent?.astroLine) return;
-    setAstro('idle', sent.astroLine);
-    navigate(location.pathname + location.search, {
-      replace: true,
-      state: null,
-    });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Mensaje de repaso que llega desde el examen. El paso se carga aparte (lazy) y al montarse escribe su propio
+  // saludo de Astro, así que el repaso se aplica desde <AfterStep>, que se monta justo después del paso.
+  const reviewLine = useRef(sent?.astroLine ?? null);
+  const applyReview = useCallback(() => {
+    if (!reviewLine.current) return;
+    setAstro('idle', reviewLine.current);
+    reviewLine.current = null;
+    navigate(location.pathname + location.search, { replace: true, state: null });
+  }, [setAstro, navigate, location.pathname, location.search]);
 
   const selectStep = (number, open) => {
     if (!open) {
@@ -119,6 +119,7 @@ function MissionShell({ missionId }) {
         {StepView ? (
           <Suspense fallback={<Loading />}>
             <StepView key={step.key} missionId={missionId} goNext={goNext} />
+            <AfterStep onMounted={applyReview} />
           </Suspense>
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-edge p-10 text-center">
@@ -144,4 +145,12 @@ function stepComponent(key, views) {
   if (key === 'explore') return views.Explore;
   if (key === 'challenges') return ChallengesStep;
   return MissionClosing;
+}
+
+// Se monta como hermano siguiente del paso dentro del mismo Suspense: sus efectos corren después de los del paso.
+function AfterStep({ onMounted }) {
+  useEffect(() => {
+    onMounted();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }

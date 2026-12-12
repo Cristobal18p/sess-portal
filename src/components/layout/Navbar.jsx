@@ -28,9 +28,9 @@ export default function Navbar({ onOpenJournal }) {
   return (
     <header className="sticky top-0 z-30 border-b border-edge bg-space/90 backdrop-blur">
       <nav className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4" aria-label="Principal">
-        <Link to="/" className="flex items-center gap-2 rounded-xl pr-2 font-extrabold text-ink">
+        <Link to="/" className="flex shrink-0 items-center gap-2 rounded-xl pr-2 font-extrabold text-ink">
           <img src="/favicon.svg" alt="" className="h-9 w-9" />
-          <span className="hidden leading-tight sm:block">
+          <span className="hidden whitespace-nowrap leading-tight sm:block">
             Explorando el
             <br />
             Sistema Solar
@@ -51,13 +51,13 @@ export default function Navbar({ onOpenJournal }) {
                 end={end}
                 aria-label={label}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 rounded-xl px-2.5 py-2 font-bold transition lg:px-3 ${
+                  `flex items-center gap-1.5 rounded-xl px-2.5 py-2 font-bold transition xl:px-3 ${
                     isActive ? 'bg-control/20 text-control' : 'text-ink-soft hover:bg-card hover:text-ink'
                   }`
                 }
               >
                 <Icon size={19} aria-hidden="true" />
-                <span className="hidden lg:inline">{label}</span>
+                <span className="hidden xl:inline">{label}</span>
               </NavLink>
             </li>
           ))}
