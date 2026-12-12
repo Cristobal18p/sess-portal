@@ -21,6 +21,22 @@ export const PLANETS = [
 ];
 
 export const BODIES = [SUN, ...PLANETS];
+
+// Misión 4 · Datos reales (NASA), comparados con la Tierra = 1.
+// gravity: gravedad en la superficie (o en la parte alta de las nubes, en los gigantes).
+// diameter: cuántas Tierras de ancho mide.
+export const REAL = {
+  mercury: { gravity: 0.38, diameter: 0.38 },
+  venus: { gravity: 0.9, diameter: 0.95 },
+  earth: { gravity: 1, diameter: 1 },
+  mars: { gravity: 0.38, diameter: 0.53 },
+  jupiter: { gravity: 2.53, diameter: 11.2 },
+  saturn: { gravity: 1.06, diameter: 9.45 },
+  uranus: { gravity: 0.9, diameter: 4.01 },
+  neptune: { gravity: 1.14, diameter: 3.88 },
+};
+export const weightOn = (id, earthKg) => Math.round(earthKg * REAL[id].gravity * 10) / 10;
+export const jumpOn = (id) => Math.round(30 / REAL[id].gravity); // cm, si en la Tierra saltas 30 cm
 export const ROCKY = PLANETS.filter((p) => p.type === 'rocky');
 export const GIANTS = PLANETS.filter((p) => p.type === 'giant');
 

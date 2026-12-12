@@ -12,9 +12,14 @@ import EclipseExplore from './eclipse/EclipseExplore';
 import PanamaTime from './eclipse/PanamaTime';
 import WhichPhase from './eclipse/WhichPhase';
 import PhaseCycle from './eclipse/PhaseCycle';
+import GravityExplore from './gravity/GravityExplore';
+import SizeOrder from './gravity/SizeOrder';
+import WeightOrder from './gravity/WeightOrder';
+import Backpack from './gravity/Backpack';
 
 export const MISSION_VIEWS = {
   orbital: { Explore: OrbitalExplore, levels: [OrderPlanets, PlanetRace, WhoAmI] },
   sorter: { Explore: SorterExplore, levels: [SortPlanets, BeltCrossing, MysteryPlanet] },
   eclipse: { Explore: EclipseExplore, levels: [PanamaTime, WhichPhase, PhaseCycle] },
+  gravity: { Explore: GravityExplore, levels: [SizeOrder, WeightOrder, Backpack] },
 };

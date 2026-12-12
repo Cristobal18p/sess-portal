@@ -511,13 +511,155 @@ const eclipse = {
   },
 };
 
-const pending = (id) => ({ id, ready: false, discoveries: [] });
+// ---------------------------------------------------------------------------
+// Misión 4 · Báscula de gravedad (O4: tamaño y gravedad de los planetas comparados con la Tierra)
+// ---------------------------------------------------------------------------
+const gravity = {
+  id: 'gravity',
+  ready: true,
+
+  story: {
+    image: '/img/mision4-escena1.webp',
+    imageAlt: 'Astro se prepara para viajar con una mochila llena de herramientas.',
+    frames: [
+      { id: 'grav-story-1', text: 'Astro tiene que llevar su mochila de herramientas a otros planetas.' },
+      {
+        id: 'grav-story-2',
+        text: 'En la Tierra la mochila pesa muchísimo… ¿pesará lo mismo en Marte o en Júpiter?',
+        image: '/img/mision4-escena2.webp',
+        imageAlt: 'Astro intenta levantar una mochila muy pesada mientras piensa en Marte y Júpiter.',
+      },
+      {
+        id: 'grav-story-3',
+        text: '¡Vamos a la báscula interplanetaria a averiguarlo!',
+        image: '/img/mision4-escena3.webp',
+        imageAlt: 'Astro llega a una gran báscula en el espacio rodeada de planetas.',
+      },
+    ],
+  },
+
+  curiosity: {
+    id: 'grav-curiosity',
+    question: '¿Pesarías lo mismo en otro planeta?',
+    options: [
+      { id: 'same', label: 'Sí, igual' },
+      { id: 'changes', label: 'No, cambia' },
+      { id: 'size', label: 'Solo si es más grande' },
+    ],
+    reply: { id: 'grav-curiosity-reply', text: '¡Buena idea! Vamos a la báscula a comprobarlo.' },
+  },
+
+  explore: {
+    intro: { id: 'grav-explore-intro', text: 'Elige un planeta para pesar a Astro allí. Después toca «¡Saltar!».' },
+    done: { id: 'grav-explore-done', text: '¡Descubriste los 4! Ahora pon a prueba lo que sabes.' },
+    note: 'Datos reales de la NASA. Las esferas sí están a escala entre ellas.',
+  },
+
+  discoveries: [
+    {
+      id: 'grav-mars',
+      body: 'mars',
+      icon: '🔴',
+      title: 'En Marte pesas menos',
+      text: 'La [[gravedad]] de Marte es más débil: pesarías menos de la mitad que en la Tierra.',
+      journalHint: 'Pesa a Astro en Marte.',
+    },
+    {
+      id: 'grav-jupiter',
+      body: 'jupiter',
+      icon: '🟠',
+      title: 'En Júpiter pesas más',
+      text: 'Júpiter atrae mucho más fuerte: pesarías más del doble.',
+      journalHint: 'Pesa a Astro en el planeta más grande.',
+    },
+    {
+      id: 'grav-jump',
+      icon: '🦘',
+      title: 'Saltos altísimos',
+      text: 'Con poca gravedad saltas mucho más alto: en Mercurio o Marte, casi 3 veces más.',
+      journalHint: 'Haz saltar a Astro en Mercurio o en Marte.',
+    },
+    {
+      id: 'grav-saturn',
+      body: 'saturn',
+      icon: '🪐',
+      title: 'Grande no es lo mismo que pesado',
+      text: 'Saturno es enorme, pero su gravedad se parece a la de la Tierra.',
+      journalHint: 'Pesa a Astro en el planeta de los anillos.',
+    },
+  ],
+
+  challenges: [
+    {
+      level: 1,
+      title: 'Tamaños',
+      intro: { id: 'grav-l1-intro', text: 'Toca los planetas del más chico al más grande.' },
+      hints: [
+        { id: 'grav-l1-hint-1', text: '¿Cuál es el más chico de todos?' },
+        { id: 'grav-l1-hint-2', text: 'Mercurio es más chico que la Tierra; Júpiter es el más grande.' },
+        { id: 'grav-l1-hint-3', text: 'Te señalo cuál sigue.' },
+      ],
+      planets: ['mercury', 'earth', 'uranus', 'jupiter'],
+      sizeFacts: {
+        mercury: 'Mercurio mide menos de la mitad de ancho que la Tierra.',
+        earth: 'La Tierra es nuestra medida: 1 Tierra de ancho.',
+        uranus: 'Urano es más grande que la Tierra: mide unas 4 Tierras de ancho.',
+        jupiter: 'Júpiter mide unas 11 Tierras de ancho: es el más grande.',
+      },
+      done: { id: 'grav-l1-done', text: '¡Ordenaste los tamaños! Ganaste una estrella.' },
+    },
+    {
+      level: 2,
+      title: '¿Dónde pesarías más?',
+      intro: { id: 'grav-l2-intro', text: 'Antes de medir: toca los planetas de donde pesarías más a donde pesarías menos.' },
+      hints: [
+        { id: 'grav-l2-hint-1', text: 'Más [[gravedad]], más [[peso]].' },
+        { id: 'grav-l2-hint-2', text: 'Júpiter tiene la gravedad más fuerte; Marte, de las más débiles.' },
+        { id: 'grav-l2-hint-3', text: 'Te señalo cuál sigue.' },
+      ],
+      planets: ['jupiter', 'earth', 'uranus', 'mars'],
+      weightFacts: {
+        jupiter: 'En Júpiter pesarías más del doble que en la Tierra.',
+        earth: 'En la Tierra pesas lo normal: es nuestra medida.',
+        uranus: 'En Urano pesarías un poco menos que en la Tierra: aunque es más grande, su gravedad es algo más débil.',
+        mars: 'En Marte pesarías menos de la mitad que en la Tierra.',
+      },
+      done: { id: 'grav-l2-done', text: '¡Acertaste el orden del peso! Ganaste otra estrella.' },
+    },
+    {
+      level: 3,
+      title: 'La mochila de Astro',
+      intro: {
+        id: 'grav-l3-intro',
+        text: 'Mi mochila pesa 30 kg en la Tierra y solo puedo cargar 20 kg. ¿En qué planetas puedo llevarla? Elige todos los que sirven.',
+      },
+      hints: [
+        { id: 'grav-l3-hint-1', text: '¿En qué planetas pesarías mucho menos que en la Tierra?' },
+        { id: 'grav-l3-hint-2', text: 'Solo sirven los planetas con la gravedad más débil.' },
+        { id: 'grav-l3-hint-3', text: 'Te señalo los que sirven.' },
+      ],
+      backpack: 30,
+      limit: 20,
+      done: { id: 'grav-l3-done', text: '¡Astro ya sabe dónde puede llevar su mochila! Tienes las 3 estrellas.' },
+    },
+  ],
+
+  closing: {
+    recap: (answer) =>
+      answer === 'No, cambia'
+        ? '¡Bien pensado! Tu peso cambia según la gravedad de cada planeta.'
+        : `Antes pensabas que ${answer === 'Sí, igual' ? 'pesarías lo mismo' : 'solo cambiaba si el planeta era más grande'}. Ahora sabes que el peso depende de la gravedad, no solo del tamaño.`,
+    keyDiscoveries: ['grav-mars', 'grav-jupiter', 'grav-saturn'],
+    done: { id: 'grav-done', text: '¡Misión cumplida en la báscula interplanetaria!' },
+  },
+};
+
 
 export const MISSIONS = {
   orbital,
   sorter,
   eclipse,
-  gravity: pending('gravity'),
+  gravity,
 };
 
 export const TOTAL_DISCOVERIES = Object.values(MISSIONS).reduce(

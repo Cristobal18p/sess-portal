@@ -8,6 +8,7 @@ export const GLOSSARY = {
   orbita: { word: 'órbita', icon: '🔄', text: 'Camino que sigue un planeta alrededor del Sol.' },
   rotacion: { word: 'rotación', icon: '🌍', text: 'La Tierra gira sobre sí misma. Una vuelta es un día.' },
   traslacion: { word: 'traslación', icon: '☀️', text: 'La Tierra viaja alrededor del Sol. Una vuelta es un año.' },
+  peso: { word: 'peso', icon: '⚖️', text: 'Qué tan fuerte te atrae la gravedad de un planeta. Cambia de un planeta a otro.' },
   gravedad: { word: 'gravedad', icon: '🧲', text: 'Fuerza que nos atrae hacia el suelo de un planeta.' },
   eclipse: { word: 'eclipse', icon: '🌑', text: 'Cuando un astro tapa la luz que llega a otro.' },
   fase: { word: 'fase lunar', icon: '🌓', text: 'La forma iluminada de la Luna que vemos desde la Tierra.' },
