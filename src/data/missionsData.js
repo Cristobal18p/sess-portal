@@ -358,12 +358,165 @@ const sorter = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// Misión 3 · Laboratorio de eclipses (O3: día y noche, fases de la Luna y eclipses)
+// ---------------------------------------------------------------------------
+const eclipse = {
+  id: 'eclipse',
+  ready: true,
+
+  story: {
+    image: '/img/mision3-escena1.webp',
+    imageAlt: 'Astro mira la Tierra desde la ventana de su cohete; en un borde de la Tierra ya es de noche.',
+    frames: [
+      { id: 'ecl-story-1', text: 'Astro llama a su amiga en Panamá, pero ella responde: «¡Aquí es de noche, ya me voy a dormir!»' },
+      {
+        id: 'ecl-story-2',
+        text: 'Desde la nave, Astro mira la Tierra: un lado tiene luz y el otro está a oscuras.',
+        image: '/img/mision3-escena2.webp',
+        imageAlt: 'El Sol ilumina la mitad de la Tierra; la otra mitad está de noche.',
+      },
+      {
+        id: 'ecl-story-3',
+        text: '¿Por qué no es de día en todas partes al mismo tiempo? ¡Vamos al laboratorio!',
+        image: '/img/mision3-escena3.webp',
+        imageAlt: 'Astro, en una plataforma con controles, señala la Luna; el Sol ilumina la Tierra y la Luna gira a su alrededor.',
+      },
+    ],
+  },
+
+  curiosity: {
+    id: 'ecl-curiosity',
+    question: '¿Por qué crees que hay noche?',
+    options: [
+      { id: 'off', label: 'El Sol se apaga' },
+      { id: 'moon', label: 'La Luna tapa al Sol' },
+      { id: 'spin', label: 'La Tierra gira' },
+    ],
+    reply: { id: 'ecl-curiosity-reply', text: '¡Buena idea! Vamos a probarlo en el laboratorio.' },
+  },
+
+  explore: {
+    intro: { id: 'ecl-explore-intro', text: 'Gira la Tierra con las flechas y mueve la Luna alrededor de ella.' },
+    done: { id: 'ecl-explore-done', text: '¡Descubriste los 7! Ahora pon a prueba lo que sabes.' },
+    note: 'Los tamaños y las distancias no están a escala.',
+  },
+
+  discoveries: [
+    {
+      id: 'ecl-day',
+      icon: '☀️',
+      title: 'El día',
+      text: 'La mitad de la Tierra que mira al Sol tiene luz: ahí es de día.',
+      journalHint: 'Gira la Tierra hasta que Panamá quede del lado del Sol.',
+    },
+    {
+      id: 'ecl-night',
+      icon: '🌙',
+      title: 'La noche',
+      text: 'La otra mitad queda de espaldas al Sol: ahí es de noche.',
+      journalHint: 'Gira la Tierra hasta que Panamá quede del lado oscuro.',
+    },
+    {
+      id: 'ecl-turn',
+      icon: '🔄',
+      title: 'Una vuelta, un día',
+      text: 'La Tierra gira sobre sí misma: es su [[rotacion|rotación]]. Una vuelta completa tarda 24 horas.',
+      journalHint: 'Haz que la Tierra dé una vuelta completa.',
+    },
+    {
+      id: 'ecl-full',
+      icon: '🌕',
+      title: 'Luna llena',
+      text: 'Si la Luna está del lado opuesto al Sol, vemos toda su cara iluminada.',
+      journalHint: 'Lleva la Luna al lado contrario del Sol.',
+    },
+    {
+      id: 'ecl-new',
+      icon: '🌑',
+      title: 'Luna nueva',
+      text: 'Si la Luna está entre el Sol y la Tierra, su lado iluminado no nos mira.',
+      journalHint: 'Lleva la Luna entre el Sol y la Tierra.',
+    },
+    {
+      id: 'ecl-solar',
+      icon: '🌘',
+      title: 'Eclipse solar',
+      text: 'La Luna queda justo en línea, tapa al Sol y su sombra cae en la Tierra.',
+      journalHint: 'Pon la Luna justo en línea entre el Sol y la Tierra.',
+    },
+    {
+      id: 'ecl-lunar',
+      icon: '🔴',
+      title: 'Eclipse lunar',
+      text: 'La Tierra queda justo en línea, tapa la luz del Sol y la Luna se ve rojiza.',
+      journalHint: 'Pon la Luna justo detrás de la Tierra, en su sombra.',
+    },
+  ],
+
+  challenges: [
+    {
+      level: 1,
+      title: 'Hora en Panamá',
+      intro: { id: 'ecl-l1-intro', text: 'Gira la Tierra con las flechas y toca «¡Listo!» cuando tengas la hora que pide Astro.' },
+      hints: [
+        { id: 'ecl-l1-hint-1', text: '¿Dónde da más luz el Sol?' },
+        { id: 'ecl-l1-hint-2', text: 'A mediodía, Panamá mira directo al Sol. A medianoche, le da la espalda.' },
+        { id: 'ecl-l1-hint-3', text: 'Mira, te marco dónde debe quedar Panamá.' },
+      ],
+      goals: [
+        { id: 'ecl-goal-noon', name: 'mediodía', angle: 0, start: 210 },
+        { id: 'ecl-goal-midnight', name: 'medianoche', angle: 180 },
+      ],
+      done: { id: 'ecl-l1-done', text: '¡Pusiste a Panamá a mediodía y a medianoche! Ganaste una estrella.' },
+    },
+    {
+      level: 2,
+      title: '¿Qué verá Astro?',
+      intro: { id: 'ecl-l2-intro', text: 'Mira dónde está la Luna. ¿Cómo la verá Astro desde Panamá?' },
+      hints: [
+        { id: 'ecl-l2-hint-1', text: 'La mitad de la Luna que mira al Sol siempre está iluminada.' },
+        { id: 'ecl-l2-hint-2', text: '¿Cuánto de esa mitad iluminada mira hacia la Tierra?' },
+        { id: 'ecl-l2-hint-3', text: 'Te señalo la respuesta. ¡Tócala!' },
+      ],
+      rounds: [180, 90, 0, 270],
+      done: { id: 'ecl-l2-done', text: '¡Acertaste todas las fases! Ganaste otra estrella.' },
+    },
+    {
+      level: 3,
+      title: 'El ciclo de la Luna',
+      intro: { id: 'ecl-l3-intro', text: 'La luna nueva ya está en su lugar. Toca una fase y luego su casilla para completar el ciclo.' },
+      hints: [
+        { id: 'ecl-l3-hint-1', text: 'Después de la luna nueva, la parte iluminada empieza a crecer.' },
+        { id: 'ecl-l3-hint-2', text: 'Crece hasta verse completa, y luego se va achicando.' },
+        { id: 'ecl-l3-hint-3', text: 'Te señalo cuál va en la casilla que brilla.' },
+      ],
+      // Regla de cada casilla (para explicar el error sin decir el nombre de la fase)
+      slotRules: {
+        2: 'Justo después de la luna nueva, la parte iluminada apenas empieza a crecer: se ve la mitad derecha.',
+        3: 'Aquí la Luna ya creció del todo: se ve completa.',
+        4: 'Al final del ciclo la parte iluminada se va achicando: queda la mitad izquierda antes de volver a la luna nueva.',
+      },
+      done: { id: 'ecl-l3-done', text: '¡Completaste el ciclo de la Luna! Tienes las 3 estrellas.' },
+    },
+  ],
+
+  closing: {
+    recap: (answer) =>
+      answer === 'La Tierra gira'
+        ? '¡Bien pensado! La noche llega porque la Tierra gira y nos da la espalda al Sol.'
+        : `Antes pensabas que ${answer === 'El Sol se apaga' ? 'el Sol se apagaba' : 'la Luna tapaba al Sol'}. Ahora sabes que la Tierra gira y la mitad que no mira al Sol tiene noche.`,
+    keyDiscoveries: ['ecl-night', 'ecl-solar', 'ecl-lunar'],
+    done: { id: 'ecl-done', text: '¡Misión cumplida en el laboratorio de eclipses!' },
+  },
+};
+
 const pending = (id) => ({ id, ready: false, discoveries: [] });
 
 export const MISSIONS = {
   orbital,
   sorter,
-  eclipse: pending('eclipse'),
+  eclipse,
   gravity: pending('gravity'),
 };
 

@@ -13,6 +13,8 @@ export const GLOSSARY = {
   fase: { word: 'fase lunar', icon: '🌓', text: 'La forma iluminada de la Luna que vemos desde la Tierra.' },
   rocoso: { word: 'rocoso', icon: '🪨', text: 'Planeta de roca y metal, con suelo firme.' },
   gaseoso: { word: 'gigante gaseoso', icon: '🌪️', text: 'Planeta enorme de gas, sin suelo firme.' },
+  creciente: { word: 'cuarto creciente', icon: '🌓', text: 'Fase en que vemos iluminada la mitad derecha de la Luna: está creciendo.' },
+  menguante: { word: 'cuarto menguante', icon: '🌗', text: 'Fase en que vemos iluminada la mitad izquierda de la Luna: se está achicando.' },
   asteroide: { word: 'asteroide', icon: '☄️', text: 'Roca que gira alrededor del Sol, mucho más chica que un planeta.' },
 };
 
