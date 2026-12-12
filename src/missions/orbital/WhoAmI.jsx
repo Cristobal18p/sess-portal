@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
-import { BODY_BY_ID, PLANETS } from '../../data/planetsData';
+import { BODY_BY_ID, ORDINAL_WORDS, PLANETS } from '../../data/planetsData';
 import SolarSystem, { angleAtTime, prefersReducedMotion, useOrbitClock } from '../../components/sims/SolarSystem';
 import { BodyIcon } from '../../components/sims/BodyGlyph';
 import RichText from '../../components/ui/RichText';
@@ -26,7 +26,12 @@ export default function WhoAmI({ challenge, hintLevel, finished, onProgress, onM
     if (id !== riddle.answer) {
       setWrong(id);
       window.setTimeout(() => setWrong(null), 400);
-      onMistake(id === 'sun' ? 'Ese es el Sol, y es una estrella. Busca un planeta.' : `Ese es ${BODY_BY_ID[id].name}. Lee otra vez la adivinanza.`);
+      const body = BODY_BY_ID[id];
+      onMistake(
+        id === 'sun'
+          ? 'Ese es el Sol: es una estrella, no un planeta. La adivinanza habla de un planeta.'
+          : `${id === 'earth' ? 'Esa es la Tierra' : `Ese es ${body.name}`}, el ${ORDINAL_WORDS[body.order]} planeta desde el Sol. Pero la adivinanza dice que ${riddle.clue}.`,
+      );
       return;
     }
     if (index === challenge.riddles.length - 1) {

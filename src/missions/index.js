@@ -4,7 +4,12 @@ import OrbitalExplore from './orbital/OrbitalExplore';
 import OrderPlanets from './orbital/OrderPlanets';
 import PlanetRace from './orbital/PlanetRace';
 import WhoAmI from './orbital/WhoAmI';
+import SorterExplore from './sorter/SorterExplore';
+import SortPlanets from './sorter/SortPlanets';
+import BeltCrossing from './sorter/BeltCrossing';
+import MysteryPlanet from './sorter/MysteryPlanet';
 
 export const MISSION_VIEWS = {
   orbital: { Explore: OrbitalExplore, levels: [OrderPlanets, PlanetRace, WhoAmI] },
+  sorter: { Explore: SorterExplore, levels: [SortPlanets, BeltCrossing, MysteryPlanet] },
 };

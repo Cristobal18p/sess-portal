@@ -5,13 +5,15 @@ import PlanetPhoto from './PlanetPhoto';
 
 // Tarjeta visual de un descubrimiento: foto real + animación del dato + texto corto.
 // fill: ocupa todo el alto disponible (la animación se ajusta). compact: sin animación (Cierre).
-export default function DiscoveryCard({ discovery, compact = false, fill = false }) {
+// body: cuerpo que se acaba de tocar (cambia la foto y la animación, por ejemplo el planeta escaneado).
+export default function DiscoveryCard({ discovery, compact = false, fill = false, body }) {
   const Visual = compact ? null : FACT_VISUALS[discovery.id];
+  const photoBody = body ?? discovery.body;
   return (
     <article className={`animate-pop flex flex-col gap-2 rounded-2xl border border-edge bg-space p-3 ${fill ? 'lg:h-full' : ''}`}>
       <header className="flex items-center gap-3">
-        {discovery.body ? (
-          <PlanetPhoto body={discovery.body} size={compact ? 56 : 76} showCredit={!compact} />
+        {photoBody ? (
+          <PlanetPhoto body={photoBody} size={compact ? 56 : 76} showCredit={!compact} />
         ) : (
           <span className="text-4xl" aria-hidden="true">{discovery.icon}</span>
         )}
@@ -21,7 +23,7 @@ export default function DiscoveryCard({ discovery, compact = false, fill = false
       </header>
       {Visual && (
         <div className={`rounded-xl bg-card/70 p-1 ${fill ? 'lg:min-h-0 lg:flex-1' : ''}`}>
-          <Visual />
+          <Visual body={body} />
         </div>
       )}
       <div className="flex items-start gap-2">

@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { HelpCircle } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import { ASTRO } from '../../data/astroLines';
-import { PLANETS, SUN } from '../../data/planetsData';
+import { ORDINAL_WORDS, PLANETS, SUN } from '../../data/planetsData';
 import { BodyGlyph, BodyGradients, BodyIcon } from '../../components/sims/BodyGlyph';
 import HandDemo, { useHandDemo } from '../../components/sims/HandDemo';
 
@@ -51,7 +51,9 @@ export default function OrderPlanets({ hintLevel, finished, onProgress, onMistak
     if (picked.order !== order) {
       setWrongSlot(order);
       window.setTimeout(() => setWrongSlot(null), 400);
-      onMistake(`Esa no es la órbita de ${picked.name}. ¿Cuál está más cerca del Sol?`);
+      onMistake(
+        `${picked.name === 'Tierra' ? 'La Tierra' : picked.name} es el ${ORDINAL_WORDS[picked.order]} planeta desde el Sol, y esa es la órbita del ${ORDINAL_WORDS[order].replace(/^(primer|tercer)$/, '$1o')}. Cuenta las órbitas desde el Sol.`,
+      );
       return;
     }
     const next = { ...placed, [order]: picked };

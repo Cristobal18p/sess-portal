@@ -19,7 +19,7 @@ export default function Navbar({ onOpenJournal }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-edge bg-space/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5" aria-label="Principal">
+      <nav className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4" aria-label="Principal">
         <Link to="/" className="flex items-center gap-2 rounded-xl pr-2 font-extrabold text-ink">
           <img src="/favicon.svg" alt="" className="h-9 w-9" />
           <span className="hidden leading-tight sm:block">
@@ -30,12 +30,12 @@ export default function Navbar({ onOpenJournal }) {
         </Link>
 
         {teacherMode && (
-          <span className="rounded-full border border-astro/50 bg-astro/10 px-2.5 py-0.5 text-xs font-bold text-astro">
-            Modo docente
+          <span className="rounded-full border border-astro/50 bg-astro/10 px-2 py-0.5 text-xs font-bold text-astro sm:px-2.5">
+            <span className="hidden sm:inline">Modo </span>docente
           </span>
         )}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <Link
             to="/mapa"
             className="hidden rounded-xl px-3 py-2 font-bold text-ink-soft transition hover:bg-card hover:text-ink md:block"
@@ -44,28 +44,28 @@ export default function Navbar({ onOpenJournal }) {
           </Link>
 
           <div
-            className="flex items-center gap-1.5 rounded-xl bg-card px-3 py-2 font-bold text-astro"
+            className="flex items-center gap-1.5 rounded-xl bg-card px-2 py-2 font-bold text-astro sm:px-3"
             title="Estrellas ganadas"
             aria-label={`Estrellas: ${totalStars} de ${TOTAL_STARS}`}
           >
             <Star size={18} fill="currentColor" aria-hidden="true" />
             <span>
               {totalStars}
-              <span className="text-ink-soft">/{TOTAL_STARS}</span>
+              <span className="hidden text-ink-soft sm:inline">/{TOTAL_STARS}</span>
             </span>
           </div>
 
           <button
             type="button"
             onClick={onOpenJournal}
-            className="flex items-center gap-1.5 rounded-xl bg-card px-3 py-2 font-bold text-success transition hover:bg-edge"
+            className="flex items-center gap-1.5 rounded-xl bg-card px-2 py-2 font-bold text-success transition hover:bg-edge sm:px-3"
             aria-label={`Abrir diario de descubrimientos: ${totalDiscoveries} de ${catalogDiscoveries}`}
           >
             <BookOpen size={18} aria-hidden="true" />
             <span className="hidden sm:inline">Diario</span>
             <span>
               {totalDiscoveries}
-              <span className="text-ink-soft">/{catalogDiscoveries}</span>
+              <span className="hidden text-ink-soft sm:inline">/{catalogDiscoveries}</span>
             </span>
           </button>
 

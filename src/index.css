@@ -165,3 +165,31 @@ body {
 @container (min-aspect-ratio: 21 / 10) {
   .launch-layout { width: 100%; grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: minmax(0, 1fr); }
 }
+
+/* ---------- Misión 2: planeta abierto por la mitad ---------- */
+@keyframes lid-open {
+  to { transform: translateX(46px); opacity: 0; }
+}
+@keyframes label-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.cutaway-lid { animation: lid-open 0.7s ease-in 0.15s forwards; }
+.cutaway-label { opacity: 0; animation: label-in 0.4s ease-out forwards; }
+
+/* ---------- Astro que aparece junto al juego (errores y ayudas) ---------- */
+@keyframes astro-fly-in {
+  0% { transform: translate(120%, 30%) rotate(18deg); opacity: 0; }
+  60% { transform: translate(-6%, -4%) rotate(-6deg); opacity: 1; }
+  80% { transform: translate(2%, 1%) rotate(2deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+@keyframes astro-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.astro-popup { animation: astro-fly-in 520ms cubic-bezier(.2,.8,.3,1.2) both; }
+.astro-popup-avatar { animation: astro-float 2.2s ease-in-out 600ms infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .astro-popup, .astro-popup-avatar { animation: none; }
+}

@@ -26,6 +26,10 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
   const [t, setT] = useOrbitClock({ running: phase === 'racing', speed });
 
   const correct = pick === winner.id;
+  const loser = pair.find((p) => p.id !== winner.id);
+  const theName = (p) => (p.id === 'earth' ? 'la Tierra' : p.name);
+  // Por qué ganó: está más cerca del Sol, su órbita es más corta y va más rápido
+  const why = `Ganó ${theName(winner)} porque está más cerca del Sol que ${theName(loser)}: su órbita es más corta y viaja más rápido.`;
 
   useEffect(() => {
     if (phase !== 'racing' || t < periodOf(winner)) return;
@@ -36,7 +40,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
     } else if (correct) {
       setAstro('celebrate', `¡Acertaste! ${winner.name} llegó primero.`);
     } else {
-      onMistake(`Ganó ${winner.name}. ¡Intenta otra vez esta carrera!`);
+      onMistake(`${why} ¡Intenta otra vez esta carrera!`);
     }
   }, [t, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -126,10 +130,18 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
 
       {phase === 'result' && !finished && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-3">
-          <p className="text-lg font-extrabold">
-            🏁 Ganó {winner.name}. {correct ? '¡Lo predijiste!' : `Tú elegiste a ${BODY_BY_ID[pick].name}.`}
-            {round === 0 && <span className="mt-1 block text-astro">💡 {challenge.idea.text}</span>}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p className={`text-lg font-extrabold ${correct ? 'text-success' : round > 0 ? 'text-alert' : ''}`}>
+              🏁 Ganó {winner.name}. {correct ? '¡Lo predijiste!' : `Tú elegiste a ${theName(BODY_BY_ID[pick])}.`}
+            </p>
+            {(correct || round === 0) && (
+              <p className="font-bold leading-snug">
+                <span className="mr-1.5 text-xs font-black uppercase tracking-wide text-astro">¿Por qué?</span>
+                {why}
+              </p>
+            )}
+            {round === 0 && <p className="mt-1 font-extrabold text-astro">💡 {challenge.idea.text}</p>}
+          </div>
           {mustRetry ? (
             <button type="button" onClick={retry} className="rounded-2xl bg-control px-5 py-3 font-extrabold text-space hover:brightness-110">
               Correr otra vez

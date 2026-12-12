@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
-import { useSession } from "../../context/SessionContext";
-import { MISSIONS } from "../../data/missionsData";
-import { STOP_BY_ID } from "../../data/routeData";
-import AstroAvatar from "../astro/AstroAvatar";
-import SpeakButton from "../ui/SpeakButton";
-import RichText from "../ui/RichText";
-import { plainText } from "../../data/glossary";
-import { useNarration } from "../../hooks/useNarration";
-import NextStepButton from "./NextStepButton";
+import { useEffect, useState } from 'react';
+import { useSession } from '../../context/SessionContext';
+import { MISSIONS } from '../../data/missionsData';
+import { STOP_BY_ID } from '../../data/routeData';
+import AstroAvatar from '../astro/AstroAvatar';
+import SpeakButton from '../ui/SpeakButton';
+import RichText from '../ui/RichText';
+import { plainText } from '../../data/glossary';
+import { useNarration } from '../../hooks/useNarration';
+import NextStepButton from './NextStepButton';
 
 // Paso 1 · Despegue: Astro cuenta una historia corta (3 escenas, cada una con su imagen) y hace una pregunta de curiosidad.
 export default function MissionLaunch({ missionId, goNext }) {
@@ -29,21 +29,18 @@ export default function MissionLaunch({ missionId, goNext }) {
   useEffect(() => {
     if (!asking) narrate(story.frames[scene].text);
     else if (!answer) narrate(curiosity.question);
-    setAstro(
-      "idle",
-      asking
-        ? curiosity.question
-        : story.frames[Math.min(scene, story.frames.length - 1)].text,
-    );
+    setAstro('idle', asking ? curiosity.question : story.frames[Math.min(scene, story.frames.length - 1)].text);
   }, [scene]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (option) => {
     if (answer) return;
-    dispatch({ type: "SET_CURIOSITY", missionId, answer: option.id });
+    dispatch({ type: 'SET_CURIOSITY', missionId, answer: option.id });
     narrate(curiosity.reply.text);
   };
 
-  const mood = answer && asking ? "celebrate" : asking ? "hint" : "idle";
+  const mood = answer && asking ? 'celebrate' : asking ? 'hint' : 'idle';
+  // Opciones largas (frases) usan letra más chica y más ancho
+  const longOptions = curiosity.options.some((o) => o.label.length > 4);
 
   // En computadora el escenario ocupa todo el alto: la ilustración crece lo más posible
   // y el panel de Astro va a la derecha (pantallas anchas) o debajo (pantallas más altas).
@@ -77,7 +74,7 @@ export default function MissionLaunch({ missionId, goNext }) {
                 {story.frames.map((f, i) => (
                   <span
                     key={f.id}
-                    className={`h-2.5 rounded-full transition-all ${i === scene ? "w-7 bg-astro" : "w-2.5 bg-ink/40"}`}
+                    className={`h-2.5 rounded-full transition-all ${i === scene ? 'w-7 bg-astro' : 'w-2.5 bg-ink/40'}`}
                   />
                 ))}
               </div>
@@ -102,35 +99,25 @@ export default function MissionLaunch({ missionId, goNext }) {
               </div>
               <div className="mt-auto flex justify-end @2xl:mt-0 @2xl:shrink-0">
                 <NextStepButton
-                  label={
-                    scene === story.frames.length - 1
-                      ? "Responder"
-                      : "Siguiente"
-                  }
+                  label={scene === story.frames.length - 1 ? 'Responder' : 'Siguiente'}
                   onClick={() => setScene((s) => s + 1)}
                 />
               </div>
             </div>
           ) : (
             <div className="flex h-full flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:gap-5">
-              <div className="flex items-center gap-3 @2xl:min-w-0 @2xl:flex-1">
+              <div className={`flex items-center gap-3 @2xl:flex-1 ${longOptions ? '@2xl:min-w-[17rem]' : '@2xl:min-w-0'}`}>
                 <AstroAvatar mood={mood} talking={speaking} size={56} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
-                    Antes de explorar…
-                  </p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">Antes de explorar…</p>
                   <p className="text-xl font-extrabold leading-snug">
                     <RichText text={curiosity.question} />
                   </p>
                 </div>
                 <SpeakButton text={curiosity.question} />
               </div>
-              <div className="flex flex-col gap-2 @2xl:w-52 @2xl:shrink-0">
-                <div
-                  className="grid grid-cols-3 gap-3"
-                  role="radiogroup"
-                  aria-label={plainText(curiosity.question)}
-                >
+              <div className={`flex flex-col gap-2 @2xl:shrink-0 ${longOptions ? '@2xl:w-[23rem]' : '@2xl:w-52'}`}>
+                <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label={plainText(curiosity.question)}>
                   {curiosity.options.map((o) => {
                     const picked = answer === o.id;
                     return (
@@ -141,10 +128,10 @@ export default function MissionLaunch({ missionId, goNext }) {
                         aria-checked={picked}
                         disabled={Boolean(answer) && !picked}
                         onClick={() => choose(o)}
-                        className={`rounded-2xl border-2 py-4 text-3xl font-black transition @2xl:py-3 ${
+                        className={`rounded-2xl border-2 font-black transition ${longOptions ? 'px-2 py-3 text-base leading-tight' : 'py-4 text-3xl @2xl:py-3'} ${
                           picked
-                            ? "border-astro bg-astro/15 text-astro"
-                            : "border-edge bg-space hover:border-control disabled:opacity-40"
+                            ? 'border-astro bg-astro/15 text-astro'
+                            : 'border-edge bg-space hover:border-control disabled:opacity-40'
                         }`}
                       >
                         {o.label}
@@ -152,22 +139,14 @@ export default function MissionLaunch({ missionId, goNext }) {
                     );
                   })}
                 </div>
-                <p
-                  className={`text-sm ${answer ? "font-bold text-success" : "text-ink-soft"}`}
-                >
-                  {answer
-                    ? curiosity.reply.text
-                    : "No hay respuesta mala: es tu idea antes de explorar."}
+                <p className={`text-sm ${answer ? 'font-bold text-success' : 'text-ink-soft'}`}>
+                  {answer ? curiosity.reply.text : 'No hay respuesta mala: es tu idea antes de explorar.'}
                 </p>
               </div>
               {answer && (
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 @2xl:mt-0 @2xl:shrink-0 @2xl:flex-col @2xl:items-end">
                   <NextStepButton label="¡A explorar!" onClick={goNext} small />
-                  <button
-                    type="button"
-                    onClick={() => setScene(0)}
-                    className="font-bold text-control hover:underline"
-                  >
+                  <button type="button" onClick={() => setScene(0)} className="font-bold text-control hover:underline">
                     Ver la historia otra vez
                   </button>
                 </div>

@@ -10,17 +10,25 @@ export const SUN = {
 };
 
 export const PLANETS = [
-  { id: 'mercury', name: 'Mercurio', order: 1, size: 9, colors: ['#D6D3D1', '#78716C'] },
-  { id: 'venus', name: 'Venus', order: 2, size: 13, colors: ['#FDE7B0', '#D97706'] },
-  { id: 'earth', name: 'Tierra', order: 3, size: 14, colors: ['#60A5FA', '#1D4ED8'], land: '#22C55E' },
-  { id: 'mars', name: 'Marte', order: 4, size: 11, colors: ['#FB923C', '#B91C1C'] },
-  { id: 'jupiter', name: 'Júpiter', order: 5, size: 30, colors: ['#FCD9B6', '#C2410C'], bands: true },
-  { id: 'saturn', name: 'Saturno', order: 6, size: 24, colors: ['#FEF3C7', '#CA8A04'], rings: true },
-  { id: 'uranus', name: 'Urano', order: 7, size: 18, colors: ['#CFFAFE', '#22D3EE'], tilted: true },
-  { id: 'neptune', name: 'Neptuno', order: 8, size: 17, colors: ['#93C5FD', '#1E40AF'] },
+  { id: 'mercury', name: 'Mercurio', type: 'rocky', order: 1, size: 9, colors: ['#D6D3D1', '#78716C'] },
+  { id: 'venus', name: 'Venus', type: 'rocky', order: 2, size: 13, colors: ['#FDE7B0', '#D97706'] },
+  { id: 'earth', name: 'Tierra', type: 'rocky', order: 3, size: 14, colors: ['#60A5FA', '#1D4ED8'], land: '#22C55E' },
+  { id: 'mars', name: 'Marte', type: 'rocky', order: 4, size: 11, colors: ['#FB923C', '#B91C1C'] },
+  { id: 'jupiter', name: 'Júpiter', type: 'giant', order: 5, size: 30, colors: ['#FCD9B6', '#C2410C'], bands: true },
+  { id: 'saturn', name: 'Saturno', type: 'giant', order: 6, size: 24, colors: ['#FEF3C7', '#CA8A04'], rings: true },
+  { id: 'uranus', name: 'Urano', type: 'giant', order: 7, size: 18, colors: ['#CFFAFE', '#22D3EE'], tilted: true },
+  { id: 'neptune', name: 'Neptuno', type: 'giant', order: 8, size: 17, colors: ['#93C5FD', '#1E40AF'] },
 ];
 
 export const BODIES = [SUN, ...PLANETS];
+export const ROCKY = PLANETS.filter((p) => p.type === 'rocky');
+export const GIANTS = PLANETS.filter((p) => p.type === 'giant');
+
+// Nombre de cada grupo (Misión 2)
+export const GROUPS = {
+  rocky: { id: 'rocky', name: 'Rocosos', icon: '🪨', color: '#F59E0B' },
+  giant: { id: 'giant', name: 'Gigantes de gas', icon: '🌪️', color: '#38BDF8' },
+};
 export const BODY_BY_ID = Object.fromEntries(BODIES.map((b) => [b.id, b]));
 
 // Ordinal en palabras (la voz los lee mejor que "3.º")

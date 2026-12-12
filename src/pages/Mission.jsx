@@ -7,6 +7,7 @@ import { ASTRO } from '../data/astroLines';
 import { MISSION_VIEWS } from '../missions';
 import ProtectedRoute from '../components/routing/ProtectedRoute';
 import AstroGuide from '../components/astro/AstroGuide';
+import AstroPopup from '../components/astro/AstroPopup';
 import StepPath from '../components/mission/StepPath';
 import AstroAvatar from '../components/astro/AstroAvatar';
 import MissionLaunch from '../components/mission/MissionLaunch';
@@ -90,7 +91,8 @@ function MissionShell({ missionId }) {
 
       {!StepView?.ownGuide && (
         <div className="sticky top-16 z-20 -mx-2 bg-space/90 px-2 py-1 backdrop-blur lg:static lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-          <AstroGuide compact autoSpeak />
+          <AstroGuide compact autoSpeak withPopup />
+          <AstroPopup />
         </div>
       )}
 

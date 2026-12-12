@@ -8,6 +8,7 @@ import NextStepButton from './NextStepButton';
 
 // Paso 3 · Retos: 3 niveles en orden. Cada nivel superado da una estrella.
 // Las pistas suben de nivel: 1 y 2 son frases de Astro; la 3 señala la respuesta.
+// Cada error trae una explicación (por qué no era así); Astro aparece junto al juego para darla (AstroPopup).
 export default function MissionChallenges({ missionId, goNext, levels }) {
   const { progress, dispatch, setAstro, teacherMode } = useSession();
   const challenges = MISSIONS[missionId].challenges;
@@ -53,12 +54,15 @@ export default function MissionChallenges({ missionId, goNext, levels }) {
     mistakes.current = 0;
   }, []);
 
+  // text: por qué no era así. Cada 3 errores Astro, además, ofrece una pista.
   const onMistake = useCallback(
     (text) => {
       setStarted(true);
       mistakes.current += 1;
-      if (mistakes.current % 3 === 0 && hint < challenge.hints.length) setAstro('hint', ASTRO.needHint);
-      else setAstro('alert', text ?? ASTRO.tryAgain.text);
+      const why = text ?? ASTRO.tryAgain.text;
+      const offerHint = mistakes.current % 3 === 0 && hint < challenge.hints.length;
+      const full = offerHint ? `${why} ${ASTRO.needHint.text}` : why;
+      setAstro('alert', full);
     },
     [hint, challenge, setAstro],
   );
