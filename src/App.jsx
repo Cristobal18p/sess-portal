@@ -7,6 +7,7 @@ import Mission from './pages/Mission';
 import Activity from './pages/Activity';
 import Exam from './pages/Exam';
 import About from './pages/About';
+import Materials from './pages/Materials';
 import NotFound from './pages/NotFound';
 
 const router = createBrowserRouter([
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
       { path: '/mision/:missionId', element: <Mission /> },
       { path: '/actividad', element: <Activity /> },
       { path: '/examen', element: <Exam /> },
+      { path: '/materiales', element: <Materials /> },
       { path: '/acerca', element: <About /> },
       { path: '*', element: <NotFound /> },
     ],

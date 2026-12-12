@@ -1,9 +1,17 @@
-import { Link, useLocation } from 'react-router';
-import { BookOpen, Star, Volume2, VolumeX } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { BookOpen, House, Info, Map as MapIcon, Puzzle, Star, Volume2, VolumeX } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import { useSpeech } from '../../hooks/useSpeech';
 import { TOTAL_STARS } from '../../data/routeData';
 import FontSizeControl from '../ui/FontSizeControl';
+
+// Páginas principales: en pantallas chicas solo se ve el ícono
+const PAGES = [
+  { to: '/', label: 'Inicio', Icon: House, end: true },
+  { to: '/mapa', label: 'Mapa', Icon: MapIcon },
+  { to: '/materiales', label: 'Materiales', Icon: Puzzle },
+  { to: '/acerca', label: 'Acerca', Icon: Info },
+];
 
 export default function Navbar({ onOpenJournal }) {
   const { progress, dispatch, totalStars, totalDiscoveries, catalogDiscoveries, teacherMode } = useSession();
@@ -35,14 +43,27 @@ export default function Navbar({ onOpenJournal }) {
           </span>
         )}
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <Link
-            to="/mapa"
-            className="hidden rounded-xl px-3 py-2 font-bold text-ink-soft transition hover:bg-card hover:text-ink md:block"
-          >
-            Mapa
-          </Link>
+        <ul className="flex items-center gap-1">
+          {PAGES.map(({ to, label, Icon, end }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={end}
+                aria-label={label}
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 rounded-xl px-2.5 py-2 font-bold transition lg:px-3 ${
+                    isActive ? 'bg-control/20 text-control' : 'text-ink-soft hover:bg-card hover:text-ink'
+                  }`
+                }
+              >
+                <Icon size={19} aria-hidden="true" />
+                <span className="hidden lg:inline">{label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
 
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <div
             className="flex items-center gap-1.5 rounded-xl bg-card px-2 py-2 font-bold text-astro sm:px-3"
             title="Estrellas ganadas"
@@ -70,18 +91,18 @@ export default function Navbar({ onOpenJournal }) {
           </button>
 
           {inMission && (
-          <button
-            type="button"
-            onClick={toggleVoice}
-            className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
-              voiceOn ? 'bg-control/20 text-control' : 'bg-card text-ink-soft'
-            } hover:bg-edge`}
-            aria-pressed={voiceOn}
-            aria-label={voiceOn ? 'Apagar la voz de Astro' : 'Encender la voz de Astro'}
-            title={voiceOn ? 'Voz encendida' : 'Voz apagada'}
-          >
-            {voiceOn ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
-          </button>
+            <button
+              type="button"
+              onClick={toggleVoice}
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                voiceOn ? 'bg-control/20 text-control' : 'bg-card text-ink-soft'
+              } hover:bg-edge`}
+              aria-pressed={voiceOn}
+              aria-label={voiceOn ? 'Apagar la voz de Astro' : 'Encender la voz de Astro'}
+              title={voiceOn ? 'Voz encendida' : 'Voz apagada'}
+            >
+              {voiceOn ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
+            </button>
           )}
 
           <FontSizeControl />

@@ -203,3 +203,21 @@ video::cue {
   color: #fff;
   background: rgb(0 0 0 / 0.78);
 }
+
+/* Tarjetas "¿Sabías que…?" de la portada: se voltean al tocarlas */
+.flip { perspective: 900px; }
+.flip-inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+.flip-inner > * {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.flip-back { transform: rotateY(180deg); }
+.flip[aria-pressed='true'] .flip-inner { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner { transition: none; }
+}

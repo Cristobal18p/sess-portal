@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import AstroAvatar from '../astro/AstroAvatar';
 import { speak } from '../../hooks/useSpeech';
 import { useSession } from '../../context/SessionContext';
 
 // Aviso de Astro antes de salir y perder un avance que no se guarda.
+// Se dibuja en <body> (portal) para quedar por encima del encabezado fijo.
 export default function ExitConfirmModal({ open, message, onStay, onLeave, stayLabel = 'Seguir aquí', leaveLabel = 'Salir', autoSpeak = false }) {
   const stayRef = useRef(null);
   const { progress } = useSession();
@@ -16,7 +18,7 @@ export default function ExitConfirmModal({ open, message, onStay, onLeave, stayL
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="exit-msg">
       <div className="absolute inset-0 bg-space/80" />
       <div className="animate-pop relative w-full max-w-md rounded-3xl border-2 border-alert/70 bg-card p-6 text-center shadow-2xl">
@@ -44,6 +46,7 @@ export default function ExitConfirmModal({ open, message, onStay, onLeave, stayL
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
