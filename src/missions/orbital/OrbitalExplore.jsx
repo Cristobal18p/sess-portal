@@ -69,6 +69,7 @@ export default function OrbitalExplore({ goNext }) {
             pointer={idle >= 2 ? nextMissing?.body : null}
             onSelect={reveal}
             fill
+            bodyScale={1.4}
           />
           <HandDemo containerRef={simRef} targets={['g[aria-label="Sol"]']} playing={demo.playing} onDone={demo.done} />
         </div>

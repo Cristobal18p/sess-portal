@@ -44,8 +44,7 @@ export function useOrbitClock({ running, speed = 1, initial = 0 }) {
   return [t, setT];
 }
 
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function hitRadius(body) {
   return Math.max(body.size + 10, 28);
@@ -78,7 +77,17 @@ function Body({ body, x, y, prefix, label, highlighted, pulsing, pointed, dimmed
       {highlighted && <circle cx={x} cy={y} r={body.size + 8} fill="none" stroke="#38BDF8" strokeWidth="4" />}
       <BodyGlyph body={body} x={x} y={y} prefix={prefix} />
       {label && (
-        <text x={x} y={y + body.size + 24} textAnchor="middle" fontSize="20" fontWeight="800" fill="#F1F5F9" paintOrder="stroke" stroke="#0F172A" strokeWidth="5">
+        <text
+          x={x}
+          y={y + body.size + 24}
+          textAnchor="middle"
+          fontSize="20"
+          fontWeight="800"
+          fill="#F1F5F9"
+          paintOrder="stroke"
+          stroke="#0F172A"
+          strokeWidth="5"
+        >
           {body.name}
         </text>
       )}
@@ -98,6 +107,7 @@ function Body({ body, x, y, prefix, label, highlighted, pulsing, pointed, dimmed
  * - labels / highlight / pulse / dimmed: conjuntos de ids
  * - pointer: id al que Astro señala (pista final)
  * - onSelect(id): hace tocables los cuerpos
+ * - bodyScale: agranda los planetas (no el Sol ni las órbitas) para que se vean y se toquen mejor en pantallas bajas
  */
 export default function SolarSystem({
   angles,
@@ -111,10 +121,11 @@ export default function SolarSystem({
   children,
   zoom = false,
   fill = false,
+  bodyScale = 1,
   ariaLabel = 'Simulador del Sistema Solar',
 }) {
   const prefix = `ss${useId().replace(/:/g, '')}`;
-  const shown = PLANETS.filter((p) => !visible || visible.includes(p.id));
+  const shown = PLANETS.filter((p) => !visible || visible.includes(p.id)).map((p) => (bodyScale === 1 ? p : { ...p, size: p.size * bodyScale }));
   const placed = shown.map((p) => ({ planet: p, ...positionAt(p, angles[p.id] ?? startAngle(p)) }));
   const behind = placed.filter((p) => p.y < VIEW.cy);
   const front = placed.filter((p) => p.y >= VIEW.cy);
@@ -145,7 +156,12 @@ export default function SolarSystem({
   }
 
   return (
-    <svg viewBox={viewBox} className={`mx-auto w-full select-none ${fill ? 'h-full' : 'h-auto max-h-[var(--sim-max,62vh)]'}`} role="group" aria-label={ariaLabel}>
+    <svg
+      viewBox={viewBox}
+      className={`mx-auto w-full select-none ${fill ? 'h-full' : 'h-auto max-h-[var(--sim-max,62vh)]'}`}
+      role="group"
+      aria-label={ariaLabel}
+    >
       <BodyGradients prefix={prefix} />
       {shown.map((p) => (
         <ellipse

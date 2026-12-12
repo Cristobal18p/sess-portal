@@ -46,22 +46,14 @@ export default function WhoAmI({ challenge, hintLevel, finished, onProgress, onM
   const angles = Object.fromEntries(PLANETS.map((p) => [p.id, angleAtTime(p, t)]));
   const pointer = hintLevel >= 3 && !finished ? riddle.answer : null;
 
+  // En pantallas grandes el sistema solar ocupa todo el alto a la izquierda; la adivinanza y los botones van en una
+  // columna a la derecha. Así los planetas se ven y se tocan bien también en laptop.
   return (
-    <div className="flex flex-col gap-3 lg:h-full">
-      <div key={riddle.id} className="animate-pop flex items-center gap-3 rounded-2xl border-2 border-astro/50 bg-space px-4 py-2.5">
-        <span className="text-3xl" aria-hidden="true">❓</span>
-        <div className="flex-1">
-          <p className="text-sm font-bold uppercase tracking-wide text-astro">
-            Adivinanza {index + 1} de {challenge.riddles.length}
-          </p>
-          <p className="text-xl font-extrabold leading-snug">{finished ? '¡Adivinaste las 4!' : <RichText text={riddle.text} />}</p>
-        </div>
-        {!finished && <SpeakButton text={riddle.text} />}
-      </div>
-
-      <div className="rounded-2xl bg-space p-2 lg:min-h-0 lg:flex-1">
+    <div className="flex flex-col gap-3 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="rounded-2xl bg-space p-2 lg:order-1 lg:min-h-0">
         <SolarSystem
           fill
+          bodyScale={1.4}
           angles={angles}
           labels={new Set(PLANETS.map((p) => p.id))}
           pointer={pointer}
@@ -70,22 +62,37 @@ export default function WhoAmI({ challenge, hintLevel, finished, onProgress, onM
         />
       </div>
 
-      <ul className="flex flex-wrap justify-center gap-2" aria-label="O elige aquí">
-        {PLANETS.map((p) => (
-          <li key={p.id}>
-            <button
-              type="button"
-              onClick={() => answer(p.id)}
-              disabled={finished}
-              className={`flex items-center gap-2 rounded-2xl border-2 bg-space px-3 py-1 font-bold transition hover:border-control ${
-                wrong === p.id ? 'animate-wrong border-alert' : pointer === p.id ? 'animate-ring border-astro' : 'border-edge'
-              }`}
-            >
-              <BodyIcon body={p} size={24} /> {p.name}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-3 lg:order-2 lg:min-h-0">
+        <div key={riddle.id} className="animate-pop flex items-start gap-3 rounded-2xl border-2 border-astro/50 bg-space px-4 py-3">
+          <span className="text-3xl" aria-hidden="true">
+            ❓
+          </span>
+          <div className="flex-1">
+            <p className="text-sm font-bold uppercase tracking-wide text-astro">
+              Adivinanza {index + 1} de {challenge.riddles.length}
+            </p>
+            <p className="text-xl font-extrabold leading-snug">{finished ? '¡Adivinaste las 4!' : <RichText text={riddle.text} />}</p>
+          </div>
+          {!finished && <SpeakButton text={riddle.text} />}
+        </div>
+
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2" aria-label="O elige aquí">
+          {PLANETS.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                onClick={() => answer(p.id)}
+                disabled={finished}
+                className={`flex w-full items-center gap-2 rounded-2xl border-2 bg-space px-3 py-2 font-bold transition hover:border-control ${
+                  wrong === p.id ? 'animate-wrong border-alert' : pointer === p.id ? 'animate-ring border-astro' : 'border-edge'
+                }`}
+              >
+                <BodyIcon body={p} size={26} /> {p.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
