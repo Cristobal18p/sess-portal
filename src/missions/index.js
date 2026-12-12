@@ -1,25 +1,18 @@
+import { lazy } from 'react';
+
 // Registro de las partes propias de cada misión: el simulador del paso Explora y los 3 niveles de Retos.
 // Despegue, la estructura de Retos y Cierre son comunes (components/mission).
-import OrbitalExplore from './orbital/OrbitalExplore';
-import OrderPlanets from './orbital/OrderPlanets';
-import PlanetRace from './orbital/PlanetRace';
-import WhoAmI from './orbital/WhoAmI';
-import SorterExplore from './sorter/SorterExplore';
-import SortPlanets from './sorter/SortPlanets';
-import BeltCrossing from './sorter/BeltCrossing';
-import MysteryPlanet from './sorter/MysteryPlanet';
-import EclipseExplore from './eclipse/EclipseExplore';
-import PanamaTime from './eclipse/PanamaTime';
-import WhichPhase from './eclipse/WhichPhase';
-import PhaseCycle from './eclipse/PhaseCycle';
-import GravityExplore from './gravity/GravityExplore';
-import SizeOrder from './gravity/SizeOrder';
-import WeightOrder from './gravity/WeightOrder';
-import Backpack from './gravity/Backpack';
-
-export const MISSION_VIEWS = {
-  orbital: { Explore: OrbitalExplore, levels: [OrderPlanets, PlanetRace, WhoAmI] },
-  sorter: { Explore: SorterExplore, levels: [SortPlanets, BeltCrossing, MysteryPlanet] },
-  eclipse: { Explore: EclipseExplore, levels: [PanamaTime, WhichPhase, PhaseCycle] },
-  gravity: { Explore: GravityExplore, levels: [SizeOrder, WeightOrder, Backpack] },
+// Cada misión es un archivo aparte que se descarga solo cuando se abre (la app inicial carga más rápido).
+const LOADERS = {
+  orbital: () => import('./orbital/views'),
+  sorter: () => import('./sorter/views'),
+  eclipse: () => import('./eclipse/views'),
+  gravity: () => import('./gravity/views'),
 };
+
+const lazyViews = (load) => ({
+  Explore: lazy(() => load().then((m) => ({ default: m.Explore }))),
+  levels: [0, 1, 2].map((i) => lazy(() => load().then((m) => ({ default: m.levels[i] })))),
+});
+
+export const MISSION_VIEWS = Object.fromEntries(Object.entries(LOADERS).map(([id, load]) => [id, lazyViews(load)]));

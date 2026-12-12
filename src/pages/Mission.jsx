@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Suspense, useEffect, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { ArrowLeft, Star } from 'lucide-react';
 import { useSession } from '../context/SessionContext';
 import { MISSION_IDS, MISSION_STEPS, STOP_BY_ID } from '../data/routeData';
@@ -13,6 +13,7 @@ import AstroAvatar from '../components/astro/AstroAvatar';
 import MissionLaunch from '../components/mission/MissionLaunch';
 import MissionChallenges from '../components/mission/MissionChallenges';
 import MissionClosing from '../components/mission/MissionClosing';
+import Loading from '../components/ui/Loading';
 
 export default function Mission() {
   const { missionId } = useParams();
@@ -29,12 +30,30 @@ function MissionShell({ missionId }) {
   const mission = progress.missions[missionId];
   const stop = STOP_BY_ID[missionId];
   const views = MISSION_VIEWS[missionId];
-  const [active, setActive] = useState(mission.completed ? 4 : mission.step);
+  // Al volver desde el examen se puede abrir un paso concreto (Explora o Retos) con un mensaje de Astro
+  const location = useLocation();
+  const navigate = useNavigate();
+  const sent = location.state;
+  const [active, setActive] = useState(() => {
+    const open = sent?.openStep;
+    if (open && (teacherMode || mission.completed || open <= mission.step)) return open;
+    return mission.completed ? 4 : mission.step;
+  });
   const step = MISSION_STEPS[active - 1];
 
   useEffect(() => {
     if (!views) setAstro('idle', ASTRO.missionSoon);
   }, [views, setAstro]);
+
+  // Corre después de los efectos del paso, así el mensaje del repaso queda a la vista
+  useEffect(() => {
+    if (!sent?.astroLine) return;
+    setAstro('idle', sent.astroLine);
+    navigate(location.pathname + location.search, {
+      replace: true,
+      state: null,
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectStep = (number, open) => {
     if (!open) {
@@ -98,7 +117,9 @@ function MissionShell({ missionId }) {
 
       <section aria-label={`Paso ${step.number}: ${step.title}`} className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
         {StepView ? (
-          <StepView key={step.key} missionId={missionId} goNext={goNext} />
+          <Suspense fallback={<Loading />}>
+            <StepView key={step.key} missionId={missionId} goNext={goNext} />
+          </Suspense>
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-edge p-10 text-center">
             <AstroAvatar mood="hint" size={110} />

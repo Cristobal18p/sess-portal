@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Star } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
@@ -8,6 +8,8 @@ import AstroAvatar from '../astro/AstroAvatar';
 import { useNarration } from '../../hooks/useNarration';
 import SpeakButton from '../ui/SpeakButton';
 import NextStepButton from './NextStepButton';
+import AutoNext from '../ui/AutoNext';
+import RealClip from './RealClip';
 import DiscoveryCard from './DiscoveryCard';
 
 // Paso 4 · Cierre: comparar la idea inicial con lo descubierto y reflexionar. No hay ejercicio.
@@ -15,10 +17,12 @@ export default function MissionClosing({ missionId }) {
   const navigate = useNavigate();
   const { progress, dispatch, setAstro } = useSession();
   const { closing, curiosity } = MISSIONS[missionId];
+  const [clipOk, setClipOk] = useState(Boolean(closing.clip)); // se oculta si el video aún no está
   const state = progress.missions[missionId];
   const answerLabel = curiosity.options.find((o) => o.id === state.curiosity)?.label;
   const recap = closing.recap(answerLabel ?? '?');
   const { narrate, speaking } = useNarration();
+  const [justDone, setJustDone] = useState(false); // la misión se cumplió en esta visita
 
   useEffect(() => {
     narrate(state.completed ? closing.done.text : `${recap} ${ASTRO.closingAsk.text}`);
@@ -27,6 +31,7 @@ export default function MissionClosing({ missionId }) {
 
   const answer = (changedMind) => {
     dispatch({ type: 'COMPLETE_CLOSING', missionId, changedMind });
+    setJustDone(true);
     setAstro('celebrate', closing.done);
     narrate(closing.done.text);
   };
@@ -41,15 +46,18 @@ export default function MissionClosing({ missionId }) {
         <SpeakButton text={recap} />
       </div>
 
-      <div>
-        <h2 className="mb-2 text-lg font-extrabold">Lo más importante de esta misión</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {cards.map((d) => (
-            <li key={d.id}>
-              <DiscoveryCard discovery={d} compact />
-            </li>
-          ))}
-        </ul>
+      <div className={clipOk ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]' : ''}>
+        <div>
+          <h2 className="mb-2 text-lg font-extrabold">Lo más importante de esta misión</h2>
+          <ul className={`grid gap-3 sm:grid-cols-3 ${clipOk ? 'lg:grid-cols-1 lg:gap-2' : ''}`}>
+            {cards.map((d) => (
+              <li key={d.id}>
+                <DiscoveryCard discovery={d} compact />
+              </li>
+            ))}
+          </ul>
+        </div>
+        {clipOk && <RealClip clip={closing.clip} onMissing={() => setClipOk(false)} />}
       </div>
 
       {!state.completed ? (
@@ -81,7 +89,13 @@ export default function MissionClosing({ missionId }) {
               <Star key={n} size={28} fill={n <= state.stars ? 'currentColor' : 'none'} aria-hidden="true" />
             ))}
           </p>
-          <NextStepButton label="Volver al mapa" onClick={() => navigate('/mapa')} small />
+          {justDone ? (
+            <div className="w-full max-w-md">
+              <AutoNext to="el mapa, a la siguiente parada" onGo={() => navigate('/mapa')} />
+            </div>
+          ) : (
+            <NextStepButton label="Volver al mapa" onClick={() => navigate('/mapa')} small />
+          )}
         </div>
       )}
     </div>

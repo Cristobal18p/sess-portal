@@ -1,10 +1,11 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Lightbulb, Lock, RotateCcw, Star } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import { MISSIONS } from '../../data/missionsData';
 import { ASTRO } from '../../data/astroLines';
 import { useExitGuard } from '../../hooks/useExitGuard';
 import NextStepButton from './NextStepButton';
+import Loading from '../ui/Loading';
 
 // Paso 3 · Retos: 3 niveles en orden. Cada nivel superado da una estrella.
 // Las pistas suben de nivel: 1 y 2 son frases de Astro; la 3 señala la respuesta.
@@ -76,10 +77,7 @@ export default function MissionChallenges({ missionId, goNext, levels }) {
   const allDone = stars >= challenges.length;
 
   return (
-    <section
-      className="flex flex-col rounded-3xl border-2 border-edge bg-card p-3 lg:h-full"
-      aria-label={`Nivel ${current}: ${challenge.title}`}
-    >
+    <section className="flex flex-col rounded-3xl border-2 border-edge bg-card p-3 lg:h-full" aria-label={`Nivel ${current}: ${challenge.title}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <ol className="flex flex-wrap gap-2" aria-label="Niveles">
           {challenges.map((c) => {
@@ -144,16 +142,18 @@ export default function MissionChallenges({ missionId, goNext, levels }) {
       </div>
 
       <div className="lg:min-h-0 lg:flex-1">
-        <Level
-          key={`${current}-${attempt}`}
-          challenge={challenge}
-          hintLevel={hint}
-          finished={finished}
-          onProgress={onProgress}
-          onMistake={onMistake}
-          onComplete={onComplete}
-          resetHints={resetHints}
-        />
+        <Suspense fallback={<Loading />}>
+          <Level
+            key={`${current}-${attempt}`}
+            challenge={challenge}
+            hintLevel={hint}
+            finished={finished}
+            onProgress={onProgress}
+            onMistake={onMistake}
+            onComplete={onComplete}
+            resetHints={resetHints}
+          />
+        </Suspense>
       </div>
 
       {guard}

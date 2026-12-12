@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useSession } from '../context/SessionContext';
 import { STOP_BY_ID } from '../data/routeData';
@@ -7,6 +7,7 @@ import { MYTH_OR_FACT } from '../data/finalData';
 import ProtectedRoute from '../components/routing/ProtectedRoute';
 import AstroAvatar from '../components/astro/AstroAvatar';
 import SpeakButton from '../components/ui/SpeakButton';
+import AutoNext from '../components/ui/AutoNext';
 
 export default function Activity() {
   return (
@@ -26,6 +27,7 @@ const CHOICES = [
 // Si falla, la afirmación vuelve al final de la lista con una pista; termina cuando todas están bien.
 function MythOrFact() {
   const { dispatch } = useSession();
+  const navigate = useNavigate();
   const stop = STOP_BY_ID.activity;
   const [queue, setQueue] = useState(() => MYTH_OR_FACT.map((s) => s.id));
   const [withHint, setWithHint] = useState(() => new Set()); // afirmaciones que ya se fallaron una vez
@@ -87,9 +89,9 @@ function MythOrFact() {
           <AstroAvatar mood="celebrate" size={130} />
           <p className="text-2xl font-black">¡Separaste todos los mitos de las realidades!</p>
           <p className="text-lg text-ink-soft">Ya puedes presentar el examen final. Necesitas 7 de 10 para ganar tu certificado.</p>
-          <Link to="/examen" className="rounded-2xl bg-control px-6 py-3 text-lg font-black text-space hover:brightness-110">
-            Ir al examen 📝
-          </Link>
+          <div className="w-full max-w-md">
+            <AutoNext to="el examen 📝" onGo={() => navigate('/examen')} />
+          </div>
         </div>
       ) : (
         <>

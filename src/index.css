@@ -193,3 +193,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .astro-popup, .astro-popup-avatar { animation: none; }
 }
+
+/* Subtítulos de los clips reales: más grandes y legibles para niños */
+video::cue {
+  font-family: var(--font-sans);
+  font-size: 1.15em;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+  background: rgb(0 0 0 / 0.78);
+}

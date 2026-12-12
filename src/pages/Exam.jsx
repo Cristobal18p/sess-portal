@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ArrowLeft, Lightbulb, RotateCcw } from 'lucide-react';
 import { useSession, PASSING_SCORE } from '../context/SessionContext';
-import { STOP_BY_ID, TOTAL_STARS } from '../data/routeData';
+import { MISSION_IDS, STOP_BY_ID, TOTAL_STARS } from '../data/routeData';
+import { MISSIONS } from '../data/missionsData';
 import { EXAM_QUESTIONS } from '../data/finalData';
 import { useExitGuard } from '../hooks/useExitGuard';
 import ProtectedRoute from '../components/routing/ProtectedRoute';
 import AstroAvatar from '../components/astro/AstroAvatar';
 import SpeakButton from '../components/ui/SpeakButton';
 import Certificate from '../components/exam/Certificate';
+import AutoNext from '../components/ui/AutoNext';
 
 export default function Exam() {
   return (
@@ -34,7 +36,7 @@ const newAttempt = () => EXAM_QUESTIONS.map((q) => ({ ...q, shuffled: shuffle(q.
 function ExamShell() {
   const { dispatch } = useSession();
   const stop = STOP_BY_ID.exam;
-  const [phase, setPhase] = useState('intro'); // intro · question · result
+  const [phase, setPhase] = useState('intro'); // intro · question · result · certificate
   const [attempt, setAttempt] = useState(newAttempt);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(null);
@@ -105,7 +107,10 @@ function ExamShell() {
           color={stop.color}
         />
       )}
-      {phase === 'result' && <Result score={score} answers={answers} attempt={attempt} onRetry={start} />}
+      {phase === 'result' && (
+        <Result score={score} answers={answers} attempt={attempt} onRetry={start} onCertificate={() => setPhase('certificate')} />
+      )}
+      {phase === 'certificate' && <CertificateStep />}
     </div>
   );
 }
@@ -204,7 +209,8 @@ function Question({ q, index, total, picked, hintOpen, onHint, onChoose, onNext,
   );
 }
 
-function Result({ score, answers, attempt, onRetry }) {
+function Result({ score, answers, attempt, onRetry, onCertificate }) {
+  const navigate = useNavigate();
   const { certificateEligible, progress, totalStars, totalDiscoveries, catalogDiscoveries } = useSession();
   const passed = score >= PASSING_SCORE;
 
@@ -213,6 +219,42 @@ function Result({ score, answers, attempt, onRetry }) {
     const ids = [...new Set(attempt.filter((_, i) => !answers[i]).map((q) => q.missionRef))];
     return ids.map((id) => STOP_BY_ID[id]);
   }, [attempt, answers]);
+
+  // A dónde llevar al niño después del resultado
+  const next = (() => {
+    if (passed && certificateEligible) return { to: 'tu certificado', go: onCertificate };
+    if (passed) {
+      // Aprobó, pero le falta algo de la ruta: la primera misión incompleta (retos o descubrimientos)
+      const id = MISSION_IDS.find(
+        (m) => progress.missions[m].stars < 3 || progress.missions[m].discoveries.length < MISSIONS[m].discoveries.length,
+      );
+      if (!id) return null;
+      const stop = STOP_BY_ID[id];
+      const needsStars = progress.missions[id].stars < 3;
+      return {
+        to: `la Misión ${stop.number}`,
+        go: () =>
+          navigate(stop.path, {
+            state: {
+              openStep: needsStars ? 3 : 2,
+              astroLine: needsStars
+                ? 'Aquí te faltan estrellas: supera los retos que quedan.'
+                : 'Aquí te faltan descubrimientos: busca lo que todavía tiene «?».',
+            },
+          }),
+      };
+    }
+    // No aprobó: la misión con más preguntas falladas, en el paso Explora, con la pista de la primera que falló
+    const failed = attempt.filter((_, i) => !answers[i]);
+    const count = (id) => failed.filter((q) => q.missionRef === id).length;
+    const id = [...MISSION_IDS].sort((a, b) => count(b) - count(a))[0];
+    const first = failed.find((q) => q.missionRef === id);
+    const stop = STOP_BY_ID[id];
+    return {
+      to: `repasar la Misión ${stop.number}`,
+      go: () => navigate(stop.path, { state: { openStep: 2, astroLine: `Vamos a repasar. Fíjate en esto: ${first.hint}` } }),
+    };
+  })();
 
   const missing = [];
   if (totalStars < TOTAL_STARS) missing.push(`ganar las ${TOTAL_STARS} estrellas (tienes ${totalStars})`);
@@ -250,12 +292,13 @@ function Result({ score, answers, attempt, onRetry }) {
         </div>
       )}
 
-      {passed && certificateEligible && <Certificate score={progress.bestExamScore ?? score} />}
       {passed && !certificateEligible && missing.length > 0 && (
         <p className="rounded-2xl border-2 border-astro/50 bg-card p-4 text-lg font-semibold">
           🏅 Para tu certificado solo te falta {missing.join(' y ')}. ¡Vuelve a las misiones!
         </p>
       )}
+
+      {next && <AutoNext key={next.to} to={next.to} onGo={next.go} seconds={passed ? 6 : 10} tone={passed ? 'success' : 'astro'} />}
 
       <div className="flex flex-wrap justify-center gap-3">
         <button
@@ -267,6 +310,20 @@ function Result({ score, answers, attempt, onRetry }) {
         >
           <RotateCcw size={20} aria-hidden="true" /> Intentar de nuevo
         </button>
+        <Link to="/mapa" className="rounded-2xl border-2 border-edge px-6 py-3 text-lg font-bold text-ink-soft hover:bg-edge">
+          Volver al mapa
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function CertificateStep() {
+  const { progress } = useSession();
+  return (
+    <div className="flex flex-col gap-4">
+      <Certificate score={progress.bestExamScore ?? PASSING_SCORE} />
+      <div className="flex justify-center">
         <Link to="/mapa" className="rounded-2xl border-2 border-edge px-6 py-3 text-lg font-bold text-ink-soft hover:bg-edge">
           Volver al mapa
         </Link>

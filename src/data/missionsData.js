@@ -168,6 +168,15 @@ const orbital = {
         ? '¡Lo pensaste bien! Son 8 planetas y ahora sabes su orden.'
         : `Antes pensabas que había ${answer} planetas. Ahora sabes que son 8.`,
     keyDiscoveries: ['orb-sun', 'orb-jupiter', 'orb-neptune'],
+    // Clip real "Así se ve de verdad": enlace a un video corto de la NASA (images.nasa.gov); arranca en start, se puede ver completo
+    clip: {
+      src: 'https://images-assets.nasa.gov/video/GSFC_20160426_SDO_m12224_SolarFlare/GSFC_20160426_SDO_m12224_SolarFlare~mobile.mp4',
+      start: 7,
+      captions: '/video/mision1.vtt',
+      caption: 'El Sol visto por el satélite SDO de la NASA; al acercarse se ve una llamarada.',
+      line: 'Así se ve nuestra estrella de cerca: una enorme bola de gas que brilla.',
+      credit: 'Video: NASA/SDO',
+    },
     done: { id: 'orb-done', text: '¡Misión cumplida, explorador orbital!' },
   },
 };
@@ -354,6 +363,15 @@ const sorter = {
         ? '¡Bien pensado! Hay planetas de roca y planetas de gas.'
         : `Antes pensabas que todos eran de ${answer === 'Todos de gas' ? 'gas' : 'roca'}. Ahora sabes que hay de los dos.`,
     keyDiscoveries: ['sorter-rock', 'sorter-gas', 'sorter-belt'],
+    // Clip real "Así se ve de verdad": enlace a un video corto de la NASA (images.nasa.gov); arranca en start, se puede ver completo
+    clip: {
+      src: 'https://images-assets.nasa.gov/video/GSFC_20180313_Jupiter_m12878_GreatRedSpot/GSFC_20180313_Jupiter_m12878_GreatRedSpot~mobile.mp4',
+      start: 8,
+      captions: '/video/mision2.vtt',
+      caption: 'Un viaje hacia las nubes de Júpiter y su Gran Mancha Roja, con imágenes de la NASA.',
+      line: 'Mira las nubes de Júpiter: un gigante de gas sin suelo firme.',
+      credit: 'Video: NASA Goddard',
+    },
     done: { id: 'sor-done', text: '¡Misión cumplida, clasificador de planetas!' },
   },
 };
@@ -507,6 +525,15 @@ const eclipse = {
         ? '¡Bien pensado! La noche llega porque la Tierra gira y nos da la espalda al Sol.'
         : `Antes pensabas que ${answer === 'El Sol se apaga' ? 'el Sol se apagaba' : 'la Luna tapaba al Sol'}. Ahora sabes que la Tierra gira y la mitad que no mira al Sol tiene noche.`,
     keyDiscoveries: ['ecl-night', 'ecl-solar', 'ecl-lunar'],
+    // Clip real "Así se ve de verdad": enlace a un video corto de la NASA (images.nasa.gov); arranca en start, se puede ver completo
+    clip: {
+      src: 'https://images-assets.nasa.gov/video/TIME%20WARP%20TOTAL%20SOLAR%20ECLIPSE%20TIMELAPSE_HD/TIME%20WARP%20TOTAL%20SOLAR%20ECLIPSE%20TIMELAPSE_HD~mobile.mp4',
+      start: 17,
+      captions: '/video/mision3.vtt',
+      caption: 'Eclipse total de Sol del 8 de abril de 2024, visto desde Mazatlán (México).',
+      line: '¡La Luna tapa al Sol y por unos minutos se hace de noche en pleno día!',
+      credit: 'Video: NASA',
+    },
     done: { id: 'ecl-done', text: '¡Misión cumplida en el laboratorio de eclipses!' },
   },
 };
@@ -650,6 +677,15 @@ const gravity = {
         ? '¡Bien pensado! Tu peso cambia según la gravedad de cada planeta.'
         : `Antes pensabas que ${answer === 'Sí, igual' ? 'pesarías lo mismo' : 'solo cambiaba si el planeta era más grande'}. Ahora sabes que el peso depende de la gravedad, no solo del tamaño.`,
     keyDiscoveries: ['grav-mars', 'grav-jupiter', 'grav-saturn'],
+    // Clip real "Así se ve de verdad": enlace a un video corto de la NASA (images.nasa.gov); arranca en start, se puede ver completo
+    clip: {
+      src: 'https://images-assets.nasa.gov/video/Apollo_11_moonwalk_montage_720p/Apollo_11_moonwalk_montage_720p~mobile.mp4',
+      start: 90,
+      captions: '/video/mision4.vtt',
+      caption: 'Los astronautas del Apolo 11 caminando en la Luna, donde la gravedad es débil (1969).',
+      line: 'Mira cómo se mueven: con poca gravedad, cada paso es como un pequeño salto.',
+      credit: 'Video: NASA',
+    },
     done: { id: 'grav-done', text: '¡Misión cumplida en la báscula interplanetaria!' },
   },
 };
