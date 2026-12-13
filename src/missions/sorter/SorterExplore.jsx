@@ -93,8 +93,9 @@ export default function SorterExplore({ goNext }) {
   const badges = Object.fromEntries([...scanned].map((pid) => [pid, GROUPS[BODY_BY_ID[pid].type].icon]));
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:h-full lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:h-full lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="flex min-w-0 flex-col rounded-3xl border-2 border-edge bg-space/80 p-2 lg:min-h-0">
+        <p className="pb-1 text-center text-sm font-bold text-ink-soft sm:hidden">← Desliza para ver todos los planetas →</p>
         <div ref={simRef} className="relative overflow-x-auto sm:overflow-visible lg:min-h-0 lg:flex-1">
           <PlanetRow
             onSelect={reveal}
@@ -133,7 +134,7 @@ export default function SorterExplore({ goNext }) {
         </div>
       </div>
 
-      <aside className="flex flex-col gap-3 rounded-3xl border-2 border-edge bg-card p-3 lg:min-h-0">
+      <aside className="flex flex-col gap-3 rounded-3xl border-2 border-edge bg-card p-3 lg:min-h-0 lg:overflow-y-auto">
         <div>
           <p className="flex items-baseline justify-between">
             <span className="text-sm font-bold uppercase tracking-wide text-ink-soft">Descubrimientos</span>

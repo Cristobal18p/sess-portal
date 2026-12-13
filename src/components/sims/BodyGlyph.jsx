@@ -52,12 +52,12 @@ export function BodyGlyph({ body, x = 0, y = 0, r = body.size, prefix }) {
 }
 
 // Miniatura en HTML (para bandejas, botones y tarjetas)
-export function BodyIcon({ body, size = 36 }) {
+export function BodyIcon({ body, size = 36, className = '' }) {
   const prefix = `icon-${body.id}`;
   const pad = body.rings ? 2.2 : body.id === 'sun' ? 1.45 : body.tilted ? 1.6 : 1.1;
   const half = body.size * pad;
   return (
-    <svg width={size} height={size} viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`} aria-hidden="true">
+    <svg width={size} height={size} viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`} className={className} aria-hidden="true">
       <BodyGradients prefix={prefix} />
       <BodyGlyph body={body} prefix={prefix} />
     </svg>

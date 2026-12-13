@@ -34,7 +34,13 @@ const orbital = {
       { id: '8', label: '8' },
       { id: '12', label: '12' },
     ],
-    reply: { id: 'orb-curiosity-reply', text: '¡Buena idea! Vamos a comprobarlo.' },
+    answer: '8',
+    right: 'Son 8 planetas.',
+    wrong: {
+      5: 'Son más de 5: alrededor del Sol giran 8 planetas.',
+      12: 'Son menos de 12: alrededor del Sol giran 8 planetas.',
+    },
+    explore: 'Ve a explorar y encuéntralos uno por uno.',
   },
 
   explore: {
@@ -90,7 +96,7 @@ const orbital = {
       body: 'jupiter',
       icon: '🟠',
       title: 'Júpiter, el más grande',
-      text: 'Dentro de él cabrían más de 1.000 Tierras.',
+      text: 'Dentro de él cabrían más de mil Tierras.',
       journalHint: 'Busca el planeta más grande.',
     },
     {
@@ -140,7 +146,7 @@ const orbital = {
         { id: 'orb-l2-hint-2', text: 'El más cercano al Sol viaja más rápido.' },
         { id: 'orb-l2-hint-3', text: 'Te señalo al ganador. ¡Tócalo!' },
       ],
-      idea: { id: 'orb-l2-idea', text: '¡Los planetas cercanos al Sol dan la vuelta más rápido!' },
+      idea: { id: 'orb-l2-idea', text: '¡Los planetas cercanos al Sol dan la vuelta más rápido! Esa vuelta se llama [[traslacion|traslación]].' },
       done: { id: 'orb-l2-done', text: '¡Excelente predicción! Ganaste otra estrella.' },
     },
     {
@@ -216,7 +222,13 @@ const sorter = {
       { id: 'gas', label: 'Todos de gas' },
       { id: 'mix', label: 'Unos de roca y otros de gas' },
     ],
-    reply: { id: 'sor-curiosity-reply', text: '¡Buena idea! Vamos a escanearlos.' },
+    answer: 'mix',
+    right: 'Hay 4 planetas de roca y 4 gigantes de gas.',
+    wrong: {
+      rock: 'Solo 4 son de roca. Los otros 4 son gigantes de gas.',
+      gas: 'Solo 4 son de gas. Los otros 4 son de roca.',
+    },
+    explore: 'Ve a explorar y mira cómo son por dentro.',
   },
 
   explore: {
@@ -411,15 +423,24 @@ const eclipse = {
       { id: 'moon', label: 'La Luna tapa al Sol' },
       { id: 'spin', label: 'La Tierra gira' },
     ],
-    reply: { id: 'ecl-curiosity-reply', text: '¡Buena idea! Vamos a probarlo en el laboratorio.' },
+    answer: 'spin',
+    right: 'Hay noche porque la Tierra gira.',
+    wrong: {
+      off: 'El Sol nunca se apaga. Hay noche porque la Tierra gira.',
+      moon: 'La Luna solo tapa al Sol en un eclipse. Hay noche porque la Tierra gira.',
+    },
+    explore: 'Ve al laboratorio, gira la Tierra y descubre por qué.',
   },
 
   explore: {
-    intro: { id: 'ecl-explore-intro', text: 'Gira la Tierra con las flechas y mueve la Luna alrededor de ella.' },
+    intro: { id: 'ecl-explore-intro', text: 'Arrastra la Tierra con el mouse o con el dedo y mírala girar.' },
     done: { id: 'ecl-explore-done', text: '¡Descubriste los 7! Ahora pon a prueba lo que sabes.' },
     note: 'Los tamaños y las distancias no están a escala.',
+    moonIntro: 'Ahora aparece la Luna. Arrástrala por su camino alrededor de la Tierra.',
+    eclipseNote: 'En la realidad la Luna casi siempre pasa un poco arriba o abajo del Sol: por eso no hay eclipse cada mes.',
   },
 
+  // goal: la instrucción que se muestra paso a paso en Explora
   discoveries: [
     {
       id: 'ecl-day',
@@ -427,6 +448,7 @@ const eclipse = {
       title: 'El día',
       text: 'La mitad de la Tierra que mira al Sol tiene luz: ahí es de día.',
       journalHint: 'Gira la Tierra hasta que Panamá quede del lado del Sol.',
+      goal: 'Arrastra la Tierra hasta que Panamá (punto rojo) quede del lado con luz.',
     },
     {
       id: 'ecl-night',
@@ -434,6 +456,7 @@ const eclipse = {
       title: 'La noche',
       text: 'La otra mitad queda de espaldas al Sol: ahí es de noche.',
       journalHint: 'Gira la Tierra hasta que Panamá quede del lado oscuro.',
+      goal: 'Sigue girando la Tierra hasta que Panamá quede del lado oscuro.',
     },
     {
       id: 'ecl-turn',
@@ -441,13 +464,15 @@ const eclipse = {
       title: 'Una vuelta, un día',
       text: 'La Tierra gira sobre sí misma: es su [[rotacion|rotación]]. Una vuelta completa tarda 24 horas.',
       journalHint: 'Haz que la Tierra dé una vuelta completa.',
+      goal: 'Dale una vuelta completa a la Tierra, siempre hacia el mismo lado. Llena el círculo amarillo.',
     },
     {
       id: 'ecl-full',
       icon: '🌕',
       title: 'Luna llena',
-      text: 'Si la Luna está del lado opuesto al Sol, vemos toda su cara iluminada.',
+      text: 'Si la Luna está del lado opuesto al Sol, vemos toda su cara iluminada. Es una [[fase|fase de la Luna]].',
       journalHint: 'Lleva la Luna al lado contrario del Sol.',
+      goal: 'Arrastra la Luna hasta el círculo amarillo, al lado contrario del Sol.',
     },
     {
       id: 'ecl-new',
@@ -455,20 +480,23 @@ const eclipse = {
       title: 'Luna nueva',
       text: 'Si la Luna está entre el Sol y la Tierra, su lado iluminado no nos mira.',
       journalHint: 'Lleva la Luna entre el Sol y la Tierra.',
+      goal: 'Ahora llévala al otro lado, cerca del Sol. ¿Qué parte iluminada ves desde Panamá?',
     },
     {
       id: 'ecl-solar',
       icon: '🌘',
-      title: 'Eclipse solar',
+      title: '[[eclipse|Eclipse]] solar',
       text: 'La Luna queda justo en línea, tapa al Sol y su sombra cae en la Tierra.',
       journalHint: 'Pon la Luna justo en línea entre el Sol y la Tierra.',
+      goal: 'Muévela un poquito más: ponla justo en línea entre el Sol y la Tierra.',
     },
     {
       id: 'ecl-lunar',
       icon: '🔴',
-      title: 'Eclipse lunar',
+      title: '[[eclipse|Eclipse]] lunar',
       text: 'La Tierra queda justo en línea, tapa la luz del Sol y la Luna se ve rojiza.',
       journalHint: 'Pon la Luna justo detrás de la Tierra, en su sombra.',
+      goal: 'Por último, escóndela justo detrás de la Tierra, en su sombra.',
     },
   ],
 
@@ -476,7 +504,7 @@ const eclipse = {
     {
       level: 1,
       title: 'Hora en Panamá',
-      intro: { id: 'ecl-l1-intro', text: 'Gira la Tierra con las flechas y toca «¡Listo!» cuando tengas la hora que pide Astro.' },
+      intro: { id: 'ecl-l1-intro', text: 'Arrastra la Tierra hasta que en Panamá sea la hora que pide Astro.' },
       hints: [
         { id: 'ecl-l1-hint-1', text: '¿Dónde da más luz el Sol?' },
         { id: 'ecl-l1-hint-2', text: 'A mediodía, Panamá mira directo al Sol. A medianoche, le da la espalda.' },
@@ -490,25 +518,26 @@ const eclipse = {
     },
     {
       level: 2,
-      title: '¿Qué verá Astro?',
-      intro: { id: 'ecl-l2-intro', text: 'Mira dónde está la Luna. ¿Cómo la verá Astro desde Panamá?' },
+      title: 'Mueve la Luna',
+      intro: { id: 'ecl-l2-intro', text: 'Arrastra la Luna hasta donde se vea como la pide Astro.' },
       hints: [
         { id: 'ecl-l2-hint-1', text: 'La mitad de la Luna que mira al Sol siempre está iluminada.' },
         { id: 'ecl-l2-hint-2', text: '¿Cuánto de esa mitad iluminada mira hacia la Tierra?' },
-        { id: 'ecl-l2-hint-3', text: 'Te señalo la respuesta. ¡Tócala!' },
+        { id: 'ecl-l2-hint-3', text: 'Mira, te marco dónde va la Luna.' },
       ],
       rounds: [180, 90, 0, 270],
-      done: { id: 'ecl-l2-done', text: '¡Acertaste todas las fases! Ganaste otra estrella.' },
+      done: { id: 'ecl-l2-done', text: '¡Encontraste el lugar de las 4 fases! Ganaste otra estrella.' },
     },
     {
       level: 3,
       title: 'El ciclo de la Luna',
-      intro: { id: 'ecl-l3-intro', text: 'La luna nueva ya está en su lugar. Toca una fase y luego su casilla para completar el ciclo.' },
+      intro: { id: 'ecl-l3-intro', text: 'La luna nueva ya está en su lugar. Arrastra cada fase a su casilla, o tócala y luego toca la casilla.' },
       hints: [
         { id: 'ecl-l3-hint-1', text: 'Después de la luna nueva, la parte iluminada empieza a crecer.' },
         { id: 'ecl-l3-hint-2', text: 'Crece hasta verse completa, y luego se va achicando.' },
         { id: 'ecl-l3-hint-3', text: 'Te señalo cuál va en la casilla que brilla.' },
       ],
+      slotClues: { 1: 'no se ve', 2: 'va creciendo', 3: 'se ve completa', 4: 'se va achicando' },
       // Regla de cada casilla (para explicar el error sin decir el nombre de la fase)
       slotRules: {
         2: 'Justo después de la luna nueva, la parte iluminada apenas empieza a crecer: se ve la mitad derecha.',
@@ -573,14 +602,22 @@ const gravity = {
       { id: 'changes', label: 'No, cambia' },
       { id: 'size', label: 'Solo si es más grande' },
     ],
-    reply: { id: 'grav-curiosity-reply', text: '¡Buena idea! Vamos a la báscula a comprobarlo.' },
+    answer: 'changes',
+    right: 'Tu peso cambia según la gravedad de cada planeta.',
+    wrong: {
+      same: 'Tu peso sí cambia: depende de la gravedad de cada planeta.',
+      size: 'El tamaño no lo decide todo: tu peso cambia con la gravedad de cada planeta.',
+    },
+    explore: 'Ve a la báscula y descubre por qué.',
   },
 
   explore: {
-    intro: { id: 'grav-explore-intro', text: 'Elige un planeta para pesar a Astro allí. Después toca «¡Saltar!».' },
+    intro: { id: 'grav-explore-intro', text: 'Vamos paso a paso: toca el planeta que brilla y mira la báscula.' },
     done: { id: 'grav-explore-done', text: '¡Descubriste los 4! Ahora pon a prueba lo que sabes.' },
     note: 'Datos reales de la NASA. Las esferas sí están a escala entre ellas.',
   },
+
+  // goal: la instrucción que se muestra paso a paso en Explora
 
   discoveries: [
     {
@@ -590,6 +627,16 @@ const gravity = {
       title: 'En Marte pesas menos',
       text: 'La [[gravedad]] de Marte es más débil: pesarías menos de la mitad que en la Tierra.',
       journalHint: 'Pesa a Astro en Marte.',
+      goal: 'Toca Marte. ¿La báscula marca más o menos que en la Tierra?',
+    },
+    {
+      id: 'grav-jump',
+      icon: '🦘',
+      title: 'Saltos altísimos',
+      text: 'Con poca gravedad saltas mucho más alto: en Mercurio o Marte, casi 3 veces más.',
+      journalHint: 'Haz saltar a Astro en Mercurio o en Marte.',
+      goal: 'Ahora toca a Astro para que salte en este planeta.',
+      goalAway: 'Vuelve a tocar Marte. Después haremos saltar a Astro.',
     },
     {
       id: 'grav-jupiter',
@@ -598,13 +645,7 @@ const gravity = {
       title: 'En Júpiter pesas más',
       text: 'Júpiter atrae mucho más fuerte: pesarías más del doble.',
       journalHint: 'Pesa a Astro en el planeta más grande.',
-    },
-    {
-      id: 'grav-jump',
-      icon: '🦘',
-      title: 'Saltos altísimos',
-      text: 'Con poca gravedad saltas mucho más alto: en Mercurio o Marte, casi 3 veces más.',
-      journalHint: 'Haz saltar a Astro en Mercurio o en Marte.',
+      goal: 'Toca Júpiter, el más grande. ¿Cuánto marcará la báscula?',
     },
     {
       id: 'grav-saturn',
@@ -613,6 +654,7 @@ const gravity = {
       title: 'Grande no es lo mismo que pesado',
       text: 'Saturno es enorme, pero su gravedad se parece a la de la Tierra.',
       journalHint: 'Pesa a Astro en el planeta de los anillos.',
+      goal: 'Toca Saturno. También es enorme… ¿Astro pesará tanto como en Júpiter?',
     },
   ],
 

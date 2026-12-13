@@ -111,11 +111,13 @@ function MissionShell({ missionId }) {
       {!StepView?.ownGuide && (
         <div className="sticky top-16 z-20 -mx-2 bg-space/90 px-2 py-1 backdrop-blur lg:static lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           <AstroGuide compact autoSpeak withPopup />
-          <AstroPopup />
         </div>
       )}
+      {/* También en Despegue y Cierre: ahí avisa, por ejemplo, que un paso sigue cerrado */}
+      <AstroPopup />
 
-      <section aria-label={`Paso ${step.number}: ${step.title}`} className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+      {/* Cada paso llena el alto disponible; si la ventana es muy baja conserva 23rem y se desplaza, sin encimarse */}
+      <section aria-label={`Paso ${step.number}: ${step.title}`} className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(23rem,1fr)] lg:overflow-y-auto">
         {StepView ? (
           <Suspense fallback={<Loading />}>
             <StepView key={step.key} missionId={missionId} goNext={goNext} />

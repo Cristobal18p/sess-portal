@@ -12,7 +12,7 @@ export const polar = (cx, cy, r, a) => ({ x: cx - r * Math.cos(rad(a)), y: cy + 
 export const isDay = (a) => Math.cos(rad(a)) >= -1e-9;
 
 // Hora en Panamá: 0° = mediodía, 90° = 6 de la tarde, 180° = medianoche, 270° = 6 de la mañana
-export const hourAt = (a) => Math.round((12 + norm(a) / 15) % 24);
+export const hourAt = (a) => Math.round(12 + norm(a) / 15) % 24;
 
 export function hourText(a) {
   const h = hourAt(a);

@@ -41,7 +41,7 @@ export default function NetworkDiagram({ titled = false }) {
         ref={svgRef}
         id="diagrama-conectividad"
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full rounded-3xl"
+        className="hidden w-full rounded-3xl sm:block"
         style={{ background: C.space }}
         role="group"
         aria-label="Diagrama de conectividad: usuario, dispositivo, red, Internet y recurso educativo"
@@ -102,6 +102,35 @@ export default function NetworkDiagram({ titled = false }) {
           );
         })}
       </svg>
+
+      {/* Celular: las mismas paradas, una debajo de otra */}
+      <ol className="flex flex-col sm:hidden" aria-label="Diagrama de conectividad">
+        {NETWORK_NODES.map((n, i) => (
+          <li key={n.id} className="flex flex-col">
+            {i > 0 && (
+              <span className="ml-8 leading-none text-control" aria-hidden="true">
+                ↕{i === LAST && ' 🔒'}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setSelected(i)}
+              aria-pressed={i === selected}
+              className={`flex items-center gap-3 rounded-2xl border-2 px-4 py-2 text-left ${
+                i === selected ? 'border-control bg-control/15' : 'border-edge bg-card'
+              }`}
+            >
+              <span className="text-3xl" aria-hidden="true">
+                {n.icon}
+              </span>
+              <span className="leading-tight">
+                <span className="block font-black">{n.concept}</span>
+                <span className="text-sm text-ink-soft">{n.label}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
 
       <p aria-live="polite" className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 text-lg">
         <span className="text-3xl" aria-hidden="true">

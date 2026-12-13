@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import AstroAvatar from './AstroAvatar';
 import RichText from '../ui/RichText';
+import { plainText } from '../../data/glossary';
 
 // Astro aparece junto al juego cuando el estudiante se equivoca (alert) o necesita ayuda (hint).
 // Se va solo después de unos segundos, con el siguiente toque o con la X.
@@ -48,11 +49,10 @@ export default function AstroPopup() {
     };
   }, [shown]);
 
-  if (!shown) return null;
-  const look = LOOK[shown.mood];
+  const look = shown && LOOK[shown.mood];
 
   // Portal al body: así queda fijo en la esquina de la pantalla aunque algún contenedor esté animado
-  return createPortal(
+  const bubble = shown && createPortal(
     <div
       key={shown.key}
       className="astro-popup pointer-events-none fixed bottom-3 right-3 z-40 flex max-w-[min(26rem,calc(100vw-1.5rem))] items-end gap-1 sm:bottom-5 sm:right-5"
@@ -77,5 +77,15 @@ export default function AstroPopup() {
       <AstroAvatar mood={shown.mood} talking size={84} className="astro-popup-avatar shrink-0 drop-shadow-xl" />
     </div>,
     document.body,
+  );
+
+  // El globo es solo visual; los lectores de pantalla reciben el mismo mensaje desde esta línea oculta
+  return (
+    <>
+      <p className="sr-only" aria-live="polite">
+        {shown ? plainText(shown.text) : ''}
+      </p>
+      {bubble}
+    </>
   );
 }

@@ -1,12 +1,13 @@
 import { useSession } from '../../context/SessionContext';
 
+// En celular (menos de 1024 px) no se muestra: la barra no cabe y ahí se puede ampliar con los dedos.
 export default function FontSizeControl() {
   const { progress, dispatch } = useSession();
   const scale = progress.guide.fontScale;
   const set = (s) => dispatch({ type: 'SET_FONT_SCALE', scale: Math.round(s * 10) / 10 });
 
   return (
-    <div className="flex items-center rounded-xl bg-card" role="group" aria-label="Tamaño de letra">
+    <div className="hidden items-center rounded-xl bg-card lg:flex" role="group" aria-label="Tamaño de letra">
       <button
         type="button"
         onClick={() => set(scale - 0.1)}

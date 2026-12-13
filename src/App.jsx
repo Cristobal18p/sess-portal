@@ -7,6 +7,7 @@ import ExplorationMap from './pages/ExplorationMap';
 import Mission from './pages/Mission';
 import Activity from './pages/Activity';
 import NotFound from './pages/NotFound';
+import AppError from './pages/AppError';
 import Loading from './components/ui/Loading';
 
 // Páginas que no son el primer paso del recorrido: se cargan aparte para que la app arranque más liviana
@@ -18,6 +19,7 @@ const later = (page) => <Suspense fallback={<Loading />}>{page}</Suspense>;
 const router = createBrowserRouter([
   {
     element: <Layout />,
+    errorElement: <AppError />,
     children: [
       { path: '/', element: <Home /> },
       { path: '/bienvenida', element: <Onboarding /> },

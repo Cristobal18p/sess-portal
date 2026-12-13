@@ -27,6 +27,7 @@ export default function OrderTap({ order, facts, notYet, tag, from, to, hintLeve
   const tray = useMemo(() => shuffled(order), [order]);
   const [placed, setPlaced] = useState([]);
   const [wrong, setWrong] = useState(null);
+  const [clues, setClues] = useState([]); // planetas que ya se intentaron: muestran su dato para comparar
   const expected = order[placed.length];
 
   const tap = (id) => {
@@ -34,6 +35,7 @@ export default function OrderTap({ order, facts, notYet, tag, from, to, hintLeve
     onProgress();
     if (id !== expected) {
       setWrong(id);
+      setClues((c) => (c.includes(id) ? c : [...c, id]));
       window.setTimeout(() => setWrong(null), 450);
       onMistake(`${facts[id]} ${notYet}`);
       return;
@@ -47,8 +49,8 @@ export default function OrderTap({ order, facts, notYet, tag, from, to, hintLeve
   const pointAt = hintLevel >= 3 && !finished ? expected : null;
 
   return (
-    <div className="flex flex-col gap-4 lg:h-full">
-      <div className="rounded-2xl bg-space p-3 lg:min-h-0 lg:flex-1">
+    <div className="flex flex-col gap-4 lg:min-h-full">
+      <div className="rounded-2xl bg-space p-3 lg:flex-1">
         <div className="mb-2 flex justify-between text-sm font-black uppercase tracking-wide text-astro">
           <span>← {from}</span>
           <span>{to} →</span>
@@ -104,7 +106,11 @@ export default function OrderTap({ order, facts, notYet, tag, from, to, hintLeve
                           : 'border-edge bg-space hover:border-control'
                   }`}
                 >
-                  <BodyIcon body={body} size={44} /> {body.name}
+                  <BodyIcon body={body} size={44} />
+                  <span className="text-left leading-tight">
+                    {body.name}
+                    {clues.includes(id) && !used && <span className="block text-sm font-bold text-astro">{tag(id)}</span>}
+                  </span>
                   {used && <Check size={20} className="text-success" aria-label="ya ubicado" />}
                 </button>
               </li>

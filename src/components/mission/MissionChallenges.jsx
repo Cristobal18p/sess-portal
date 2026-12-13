@@ -141,7 +141,7 @@ export default function MissionChallenges({ missionId, goNext, levels }) {
         </div>
       </div>
 
-      <div className="lg:min-h-0 lg:flex-1">
+      <div className="lg:-m-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-1">
         <Suspense fallback={<Loading />}>
           <Level
             key={`${current}-${attempt}`}

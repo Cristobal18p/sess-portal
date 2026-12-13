@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
 import { BODY_BY_ID, periodOf } from '../../data/planetsData';
 import SolarSystem, { VIEW, orbitRx, useOrbitClock } from '../../components/sims/SolarSystem';
+import RichText from '../../components/ui/RichText';
 import { BodyIcon } from '../../components/sims/BodyGlyph';
 
 // Nivel 2 · ¿Quién llega primero? Predecir y comprobar con una carrera.
@@ -88,7 +89,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
         ))}
       </div>
 
-      <div className="rounded-2xl bg-space p-2 lg:min-h-0 lg:flex-1">
+      <div className="rounded-2xl bg-space p-2 lg:min-h-48 lg:flex-1">
         <SolarSystem
           angles={angles}
           visible={pair.map((p) => p.id)}
@@ -97,6 +98,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
           pointer={showWinner ? winner.id : null}
           zoom
           fill
+          bodyScale={1.3}
           ariaLabel="Carrera de planetas"
         >
           <line x1={VIEW.cx + 60} y1={VIEW.cy} x2={VIEW.cx + outer + 30} y2={VIEW.cy} stroke="#FBBF24" strokeWidth="3" strokeDasharray="10 6" />
@@ -140,7 +142,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
                 {why}
               </p>
             )}
-            {round === 0 && <p className="mt-1 font-extrabold text-astro">💡 {challenge.idea.text}</p>}
+            {round === 0 && <p className="mt-1 font-extrabold text-astro">💡 <RichText text={challenge.idea.text} /></p>}
           </div>
           {mustRetry ? (
             <button type="button" onClick={retry} className="rounded-2xl bg-control px-5 py-3 font-extrabold text-space hover:brightness-110">

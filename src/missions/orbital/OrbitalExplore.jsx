@@ -58,7 +58,7 @@ export default function OrbitalExplore({ goNext }) {
   const pulse = new Set(mission.discoveries.map((d) => d.body).filter((b) => !foundBodies.has(b)));
 
   return (
-    <div className="grid gap-3 lg:h-full lg:grid-cols-[1fr_21rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:h-full lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="flex flex-col rounded-3xl border-2 border-edge bg-space/80 p-2 lg:min-h-0">
         <div ref={simRef} className="relative lg:min-h-0 lg:flex-1">
           <SolarSystem
@@ -105,7 +105,7 @@ export default function OrbitalExplore({ goNext }) {
         </div>
       </div>
 
-      <aside className="flex flex-col gap-3 rounded-3xl border-2 border-edge bg-card p-3 lg:min-h-0">
+      <aside className="flex flex-col gap-3 rounded-3xl border-2 border-edge bg-card p-3 lg:min-h-0 lg:overflow-y-auto">
         <div>
           <p className="flex items-baseline justify-between">
             <span className="text-sm font-bold uppercase tracking-wide text-ink-soft">Descubrimientos</span>
@@ -121,7 +121,7 @@ export default function OrbitalExplore({ goNext }) {
           </div>
         </div>
 
-        <ul className="flex justify-between gap-0.5" aria-label="Cuerpos por descubrir">
+        <ul className="flex flex-wrap justify-center gap-1 sm:justify-between sm:gap-0.5" aria-label="Cuerpos por descubrir">
           {mission.discoveries.map((d) => {
             const body = BODY_BY_ID[d.body];
             const isFound = foundBodies.has(d.body);
@@ -132,7 +132,7 @@ export default function OrbitalExplore({ goNext }) {
                   onClick={() => reveal(d.body)}
                   title={isFound ? body.name : d.journalHint}
                   aria-label={isFound ? body.name : `Sin descubrir: ${d.journalHint}`}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border-2 transition sm:h-8 sm:w-8 ${
                     selected === d.body ? 'border-control bg-space' : 'border-transparent bg-space/60 hover:border-edge'
                   }`}
                 >

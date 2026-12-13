@@ -36,7 +36,7 @@ const PATH = routePath();
 export default function ExplorationMap() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { progress, setAstro, isStopUnlocked, isStopCompleted, currentStop, hasProgress } = useSession();
+  const { progress, setAstro, isStopUnlocked, isStopCompleted, currentStop, hasProgress, storageOk, teacherMode } = useSession();
 
   useEffect(() => {
     const blocked = location.state?.blockedStop;
@@ -46,7 +46,8 @@ export default function ExplorationMap() {
       navigate('/mapa', { replace: true, state: null });
       return;
     }
-    if (!currentStop) setAstro('celebrate', ASTRO.mapDone);
+    if (!storageOk && !teacherMode) setAstro('alert', ASTRO.noStorage);
+    else if (!currentStop) setAstro('celebrate', ASTRO.mapDone);
     else if (hasProgress && currentStop.number > 1) setAstro('idle', ASTRO.mapNext(currentStop.title));
     else setAstro('idle', ASTRO.mapIntro);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,9 +73,9 @@ export default function ExplorationMap() {
 
       <h1 className="sr-only">Mapa de exploración</h1>
 
-      {/* Mapa (pantallas medianas y grandes) */}
+      {/* Mapa (computadora) */}
       {/* En computadora el mapa conserva su proporción 2:1 y se ajusta al alto disponible */}
-      <div className="hidden md:block lg:min-h-0 lg:flex-1 lg:[container-type:size]">
+      <div className="hidden lg:block lg:min-h-[24rem] lg:flex-1 lg:[container-type:size]">
       <div className="relative mx-auto aspect-[2/1] w-full overflow-hidden rounded-3xl border border-edge bg-card/50 lg:w-[min(100cqw,200cqh)]">
         <svg viewBox="0 0 1000 500" className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
@@ -153,8 +154,8 @@ export default function ExplorationMap() {
       </div>
       </div>
 
-      {/* Lista (pantallas pequeñas) */}
-      <ol className="grid gap-3 md:hidden">
+      {/* Lista (celular y tableta) */}
+      <ol className="grid gap-3 sm:grid-cols-2 lg:hidden">
         {STOPS.map((stop, i) => {
           const unlocked = isStopUnlocked(stop.id);
           const done = isStopCompleted(stop.id);

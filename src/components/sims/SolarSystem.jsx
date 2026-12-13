@@ -47,7 +47,7 @@ export function useOrbitClock({ running, speed = 1, initial = 0 }) {
 export const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function hitRadius(body) {
-  return Math.max(body.size + 10, 28);
+  return Math.max(body.size + 14, 36);
 }
 
 function Body({ body, x, y, prefix, label, highlighted, pulsing, pointed, dimmed, onClick }) {
@@ -65,7 +65,7 @@ function Body({ body, x, y, prefix, label, highlighted, pulsing, pointed, dimmed
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
       aria-label={clickable ? body.name : undefined}
-      onClick={clickable ? () => onClick(body.id) : undefined}
+      onClick={clickable ? (e) => onClick(body.id, e) : undefined}
       onKeyDown={clickable ? handleKey : undefined}
       className={clickable ? 'cursor-pointer outline-none [&:focus-visible>circle.focus]:opacity-100' : undefined}
     >
@@ -81,7 +81,7 @@ function Body({ body, x, y, prefix, label, highlighted, pulsing, pointed, dimmed
           x={x}
           y={y + body.size + 24}
           textAnchor="middle"
-          fontSize="20"
+          fontSize="24"
           fontWeight="800"
           fill="#F1F5F9"
           paintOrder="stroke"
@@ -130,6 +130,21 @@ export default function SolarSystem({
   const behind = placed.filter((p) => p.y < VIEW.cy);
   const front = placed.filter((p) => p.y >= VIEW.cy);
 
+  // Dos planetas pueden quedar muy juntos: gana el más cercano al toque, no el que esté dibujado encima
+  const svgRef = useRef(null);
+  const select = (id, e) => {
+    const ctm = e && svgRef.current?.getScreenCTM?.();
+    if (!ctm) {
+      onSelect(id);
+      return;
+    }
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    const spots = [{ id: 'sun', x: VIEW.cx, y: VIEW.cy, size: SUN.size }, ...placed.map(({ planet, x, y }) => ({ id: planet.id, x, y, size: planet.size }))];
+    const dist = (s) => Math.hypot(s.x - p.x, s.y - p.y) - s.size;
+    onSelect(spots.reduce((best, s) => (dist(s) < dist(best) ? s : best)).id);
+  };
+  const handleSelect = onSelect ? select : undefined;
+
   const renderPlanet = ({ planet, x, y }) => (
     <Body
       key={planet.id}
@@ -142,7 +157,7 @@ export default function SolarSystem({
       pulsing={pulse.has(planet.id)}
       pointed={pointer === planet.id}
       dimmed={dimmed.has(planet.id)}
-      onClick={onSelect}
+      onClick={handleSelect}
     />
   );
 
@@ -157,6 +172,7 @@ export default function SolarSystem({
 
   return (
     <svg
+      ref={svgRef}
       viewBox={viewBox}
       className={`mx-auto w-full select-none ${fill ? 'h-full' : 'h-auto max-h-[var(--sim-max,62vh)]'}`}
       role="group"
@@ -188,7 +204,7 @@ export default function SolarSystem({
         highlighted={highlight.has('sun')}
         pulsing={pulse.has('sun')}
         pointed={pointer === 'sun'}
-        onClick={onSelect}
+        onClick={handleSelect}
       />
       {front.map(renderPlanet)}
     </svg>

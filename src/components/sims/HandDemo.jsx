@@ -21,8 +21,9 @@ export function useHandDemo(simId) {
 const MOVE_MS = 750;
 const TAP_MS = 380;
 
+// drag: la mano toca el primer objetivo y, sin soltar, lo lleva hasta el último.
 // containerRef: contenedor con position: relative. targets: selectores CSS dentro de él.
-export default function HandDemo({ containerRef, targets, playing, onDone, rounds = 2 }) {
+export default function HandDemo({ containerRef, targets, playing, onDone, rounds = 2, drag = false }) {
   const [points, setPoints] = useState(null);
   const [step, setStep] = useState(-1);
   const [tapping, setTapping] = useState(false);
@@ -31,14 +32,18 @@ export default function HandDemo({ containerRef, targets, playing, onDone, round
   useEffect(() => {
     if (!playing) return undefined;
     const id = setTimeout(() => {
-      const box = containerRef.current?.getBoundingClientRect();
-      const found = targets.map((sel) => containerRef.current?.querySelector(sel)?.getBoundingClientRect());
-      if (!box || found.some((r) => !r)) {
+      const container = containerRef.current;
+      const box = container?.getBoundingClientRect();
+      const found = targets.map((sel) => container?.querySelector(sel)?.getBoundingClientRect());
+      if (!box || found.some((r) => !r || (r.width === 0 && r.height === 0))) {
         onDone();
         return;
       }
-      const pts = found.map((r) => ({ x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 }));
-      setPoints({ start: { x: box.width * 0.85, y: box.height * 0.9 }, pts });
+      // Sumar scrollLeft/scrollTop mantiene alineada la mano si el contenedor se deslizó.
+      const sx = container.scrollLeft;
+      const sy = container.scrollTop;
+      const pts = found.map((r) => ({ x: r.left - box.left + sx + r.width / 2, y: r.top - box.top + sy + r.height / 2 }));
+      setPoints({ start: { x: sx + box.width * 0.85, y: sy + box.height * 0.9 }, pts });
       setStep(-1);
     }, 500);
     return () => clearTimeout(id);
@@ -72,11 +77,11 @@ export default function HandDemo({ containerRef, targets, playing, onDone, round
 
   if (!playing || !points) return null;
   const at = step < 0 ? points.start : points.pts[step % points.pts.length];
-  const pressed = tapping && step >= 0;
+  const pressed = step >= 0 && (tapping || (drag && step % points.pts.length > 0));
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">
-      {pressed && (
+      {pressed && (!drag || tapping) && (
         <span
           className="absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-astro/50"
           style={{ left: at.x, top: at.y }}

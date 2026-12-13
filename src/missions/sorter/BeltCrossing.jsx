@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import { BODY_BY_ID } from '../../data/planetsData';
-import PlanetRow, { BELT, ROW_POS, ROW_Y } from '../../components/sims/PlanetRow';
+import PlanetRow, { BELT, ROW_POS, ROW_VIEW, ROW_Y } from '../../components/sims/PlanetRow';
 import { prefersReducedMotion } from '../../components/sims/SolarSystem';
 
 // Nivel 2 · ¿Cruzará el cinturón? Predecir si una nave atraviesa el cinturón de asteroides y comprobarlo.
@@ -56,6 +56,7 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
   }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  const rowRef = useRef(null);
 
   const fly = (value) => {
     if (phase !== 'predict' || finished) return;
@@ -106,6 +107,12 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
   const lift = 70;
   const at = (k) => ({ x: a.x + (b.x - a.x) * k, y: y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * lift });
   const pos = at(p);
+
+  // En celular la fila no cabe completa: la vista sigue a la nave durante el viaje
+  useEffect(() => {
+    const el = rowRef.current;
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (pos.x / ROW_VIEW.w) * el.scrollWidth - el.clientWidth / 2;
+  }, [pos.x]);
   const ahead = at(Math.min(1, p + 0.02));
   const angle = (Math.atan2(ahead.y - pos.y, ahead.x - pos.x) * 180) / Math.PI;
   const trail = Array.from({ length: 24 }, (_, i) => at((i / 23) * p));
@@ -147,7 +154,7 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl bg-space p-2 sm:overflow-visible lg:min-h-0 lg:flex-1">
+      <div ref={rowRef} className="overflow-x-auto rounded-2xl bg-space p-2 sm:overflow-visible lg:min-h-48 lg:flex-1">
         <PlanetRow
           fill
           highlight={new Set([trip.from, trip.to])}

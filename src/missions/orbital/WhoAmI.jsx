@@ -49,7 +49,7 @@ export default function WhoAmI({ challenge, hintLevel, finished, onProgress, onM
   // En pantallas grandes el sistema solar ocupa todo el alto a la izquierda; la adivinanza y los botones van en una
   // columna a la derecha. Así los planetas se ven y se tocan bien también en laptop.
   return (
-    <div className="flex flex-col gap-3 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="flex flex-col gap-3 lg:grid lg:h-full lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="rounded-2xl bg-space p-2 lg:order-1 lg:min-h-0">
         <SolarSystem
           fill
@@ -62,7 +62,7 @@ export default function WhoAmI({ challenge, hintLevel, finished, onProgress, onM
         />
       </div>
 
-      <div className="flex flex-col gap-3 lg:order-2 lg:min-h-0">
+      <div className="flex flex-col gap-3 lg:order-2 lg:min-h-0 lg:overflow-y-auto">
         <div key={riddle.id} className="animate-pop flex flex-col gap-1 rounded-2xl border-2 border-astro/50 bg-space px-4 py-2.5">
           <div className="flex items-center gap-2">
             <span className="text-2xl" aria-hidden="true">

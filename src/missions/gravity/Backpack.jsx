@@ -13,6 +13,7 @@ export default function Backpack({ challenge, hintLevel, finished, onProgress, o
   const kgOn = (p) => weightOn(p.id, backpack);
   const fits = PLANETS.filter((p) => kgOn(p) <= limit);
   const [chosen, setChosen] = useState(() => new Set());
+  const [measured, setMeasured] = useState(() => new Set()); // planetas ya comprobados: muestran cuánto pesa la mochila allí
 
   const toggle = (id) => {
     if (finished) return;
@@ -31,14 +32,17 @@ export default function Backpack({ challenge, hintLevel, finished, onProgress, o
       return;
     }
     onProgress();
+    setMeasured((prev) => new Set([...prev, ...chosen]));
     const tooHeavy = PLANETS.find((p) => chosen.has(p.id) && kgOn(p) > limit);
     if (tooHeavy) {
+      // Los que no sirven se desmarcan solos; los que sí, se quedan elegidos
+      setChosen((prev) => new Set([...prev].filter((id) => kgOn(PLANETS.find((p) => p.id === id)) <= limit)));
       onMistake(`En ${inName(tooHeavy)} la mochila pesaría ${kgOn(tooHeavy)} kg: más de los ${limit} que Astro puede cargar.`);
       return;
     }
-    const missing = fits.find((p) => !chosen.has(p.id));
+    const missing = fits.filter((p) => !chosen.has(p.id)).length;
     if (missing) {
-      onMistake(`Te faltó ${inName(missing)}: allí pesaría solo ${kgOn(missing)} kg.`);
+      onMistake(`¡Vas bien! Los que elegiste sirven. Falta ${missing} más con la gravedad muy débil.`);
       return;
     }
     onComplete();
@@ -47,7 +51,7 @@ export default function Backpack({ challenge, hintLevel, finished, onProgress, o
   const showAnswer = hintLevel >= 3 && !finished;
 
   return (
-    <div className="flex flex-col gap-3 lg:h-full">
+    <div className="flex flex-col gap-3 lg:min-h-full">
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-astro/50 bg-space px-4 py-2.5">
         <span className="text-4xl" aria-hidden="true">🎒</span>
         <p className="min-w-0 flex-1 text-lg font-extrabold leading-snug">
@@ -56,7 +60,7 @@ export default function Backpack({ challenge, hintLevel, finished, onProgress, o
         </p>
       </div>
 
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:min-h-0 lg:flex-1" aria-label="Planetas">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex-1" aria-label="Planetas">
         {PLANETS.map((p) => {
           const on = chosen.has(p.id);
           const ok = kgOn(p) <= limit;
@@ -82,7 +86,7 @@ export default function Backpack({ challenge, hintLevel, finished, onProgress, o
                   {on && <Check size={16} className="text-control" aria-hidden="true" />}
                   {p.name}
                 </span>
-                {finished && <span className={`text-base font-extrabold ${ok ? 'text-success' : 'text-ink-soft'}`}>{kgOn(p)} kg</span>}
+                {(finished || measured.has(p.id)) && <span className={`text-base font-extrabold ${ok ? 'text-success' : 'text-ink-soft'}`}>{kgOn(p)} kg{!finished && (ok ? ' · sirve' : ' · muy pesada')}</span>}
               </button>
             </li>
           );
