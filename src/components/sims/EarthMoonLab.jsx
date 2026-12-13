@@ -6,7 +6,6 @@ import { useDial } from '../../hooks/useDial';
 // Misión 3 · Laboratorio visto desde arriba: el Sol a la izquierda, la Tierra en el centro y la Luna en su órbita.
 // Todo se mueve directamente: se arrastra (mouse o dedo), se toca un punto o se usan las flechas del teclado.
 // Tamaños y distancias NO están a escala.
-const H = 460;
 const CX = 560;
 const CY = 225;
 const ORBIT = 175;
@@ -56,9 +55,12 @@ export default function EarthMoonLab({
   const svgRef = useRef(null);
   const box = useBoxSize(boxRef);
   const R = showMoon ? 78 : 125;
+  // Sin la Luna sobra alto: el encuadre se cierra y la Tierra se ve más grande
+  const H = showMoon ? 460 : 370;
+  const y0 = showMoon ? 0 : CY - H / 2;
 
   // El encuadre se adapta al recuadro: en celular se acerca a la Tierra y el Sol se asoma por la izquierda
-  const w = Math.min(1100, Math.max(500, box ? (H * box.width) / box.height : 1000));
+  const w = Math.min(1500, Math.max(500, box ? (H * box.width) / box.height : 1000));
   const x0 = CX - (270 + (w - 500) * 0.58);
   const sunEdge = x0 + 45 + (w - 500) * 0.13;
   const sunX = sunEdge - SUN_R;
@@ -75,7 +77,9 @@ export default function EarthMoonLab({
   const lunar = eclipses && showMoon && isLunarEclipse(moonAngle);
   const moon = polar(CX, CY, ORBIT, moonAngle);
   const panama = polar(CX, CY, R * 0.88, earthAngle);
-  const panamaLabel = polar(CX, CY, R + 32, earthAngle);
+  // El rótulo va por fuera de la Tierra; a los lados no cabe sin tapar el punto, así que sube un poco
+  const outside = polar(CX, CY, R + 32, earthAngle);
+  const panamaLabel = Math.abs(outside.y - CY) < R * 0.6 ? { x: panama.x, y: panama.y - 28 } : outside;
   const earthGoal = earthTarget === null ? null : polar(CX, CY, R * 0.88, earthTarget);
   const moonGoal = moonTarget === null || !showMoon ? null : polar(CX, CY, ORBIT, moonTarget);
   const moonThere = moonGoal && gap(moonAngle, moonTarget) < 5;
@@ -101,7 +105,7 @@ export default function EarthMoonLab({
     <div ref={boxRef} className="relative aspect-[8/7] w-full sm:aspect-[2/1] lg:aspect-auto lg:h-full">
       <svg
         ref={svgRef}
-        viewBox={`${x0} 0 ${w} ${H}`}
+        viewBox={`${x0} ${y0} ${w} ${H}`}
         className="absolute inset-0 h-full w-full select-none"
         role="group"
         aria-label={ariaLabel}
@@ -134,7 +138,7 @@ export default function EarthMoonLab({
         </defs>
 
         {/* Luz del Sol hacia la derecha */}
-        <rect x={sunEdge - 10} y={CY - R - 50} width={CX - sunEdge + 10} height={(R + 50) * 2} fill={`url(#${id}-rays)`} />
+        <rect x={sunX} y={CY - R - 20} width={CX - sunX} height={(R + 20) * 2} fill={`url(#${id}-rays)`} style={{ filter: 'blur(14px)' }} />
         <circle cx={sunX} cy={CY} r={SUN_R + 22} fill="#F59E0B" opacity="0.15" />
         <circle cx={sunX} cy={CY} r={SUN_R} fill={`url(#${id}-sun)`} />
         <text x={(x0 + sunEdge) / 2} y={CY + 6} textAnchor="middle" fontSize="20" fontWeight="900" fill="#78350F">

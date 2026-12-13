@@ -82,21 +82,16 @@ export default function MoonPlace({ challenge, hintLevel, finished, onProgress, 
 
       {/* En celular el pedido va arriba del laboratorio */}
       <div className="order-first flex flex-col gap-3 lg:order-none lg:min-h-0 lg:overflow-y-auto">
-        <div key={goal} className="animate-pop flex items-center gap-3 rounded-2xl border-2 border-astro/50 bg-space p-3 lg:flex-col lg:text-center">
-          <MoonPhase angle={goal} size={84} label={phase.name} className="shrink-0" />
-          <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-astro">
-              Pedido {index + 1} de {rounds.length}
-            </p>
-            <p className="text-xl font-extrabold leading-snug">
-              Lleva la Luna adonde se vea así: <span className="text-astro">{phase.name}</span>
-            </p>
-          </div>
-        </div>
-
-        {seen !== null && <MoonViewer angle={seen} />}
         {solved ? (
-          <div className="animate-pop flex flex-col gap-2 rounded-2xl border-2 border-success/50 bg-space p-3">
+          // Al acertar, una sola tarjeta: así «Siguiente» queda siempre a la vista
+          <div className="animate-pop flex flex-col gap-3 rounded-2xl border-2 border-success/50 bg-space p-3">
+            <div className="flex items-center gap-3">
+              <MoonPhase angle={goal} size={64} label={phase.name} className="shrink-0" />
+              <p className="leading-tight">
+                <span className="block text-sm font-bold text-success">¡Sí! Desde Panamá se ve:</span>
+                <span className="text-xl font-extrabold">{phase.name}</span>
+              </p>
+            </div>
             <p className="font-bold leading-snug">
               <span className="mr-1.5 text-xs font-black uppercase tracking-wide text-astro">¿Por qué?</span>
               {WHY[goal]}
@@ -112,9 +107,29 @@ export default function MoonPlace({ challenge, hintLevel, finished, onProgress, 
             )}
           </div>
         ) : (
-          <p className="hidden rounded-2xl border border-dashed border-edge p-3 text-center text-ink-soft lg:block">
-            Arrastra la Luna, o toca un punto de su camino.
-          </p>
+          <>
+            <div
+              key={goal}
+              className="animate-pop flex items-center gap-3 rounded-2xl border-2 border-astro/50 bg-space p-3 lg:flex-col lg:text-center"
+            >
+              <MoonPhase angle={goal} size={84} label={phase.name} className="shrink-0" />
+              <div>
+                <p className="text-sm font-bold uppercase tracking-wide text-astro">
+                  Pedido {index + 1} de {rounds.length}
+                </p>
+                <p className="text-xl font-extrabold leading-snug">
+                  Lleva la Luna adonde se vea así: <span className="text-astro">{phase.name}</span>
+                </p>
+              </div>
+            </div>
+            {seen !== null ? (
+              <MoonViewer angle={seen} />
+            ) : (
+              <p className="hidden rounded-2xl border border-dashed border-edge p-3 text-center text-ink-soft lg:block">
+                Arrastra la Luna, o toca un punto de su camino.
+              </p>
+            )}
+          </>
         )}
       </div>
     </div>

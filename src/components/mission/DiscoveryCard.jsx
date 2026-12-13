@@ -2,6 +2,7 @@ import { FACT_VISUALS } from '../facts';
 import SpeakButton from '../ui/SpeakButton';
 import RichText from '../ui/RichText';
 import PlanetPhoto from './PlanetPhoto';
+import { PHOTOS } from '../../data/planetsData';
 
 // Tarjeta visual de un descubrimiento: foto real + animación del dato + texto corto.
 // fill: ocupa todo el alto disponible (la animación se ajusta). compact: sin animación (Cierre).
@@ -33,18 +34,21 @@ export default function DiscoveryCard({ discovery, compact = false, fill = false
     );
   }
   return (
-    <article className={`animate-pop flex flex-col gap-2 rounded-2xl border border-edge bg-space p-3 ${fill ? 'lg:h-full' : ''}`}>
+    <article className={`animate-pop flex flex-col gap-2 rounded-2xl border border-edge bg-space p-3 ${fill ? 'lg:h-full lg:gap-1.5 lg:p-2.5' : ''}`}>
       <header className="flex items-center gap-3">
         {photoBody ? (
-          <PlanetPhoto body={photoBody} size={76} showCredit />
+          <PlanetPhoto body={photoBody} size={52} />
         ) : (
           <span className="text-4xl" aria-hidden="true">
             {discovery.icon}
           </span>
         )}
-        <h3 className="flex-1 text-lg font-extrabold leading-tight">
-          <RichText text={discovery.title} />
-        </h3>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg font-extrabold leading-tight">
+            <RichText text={discovery.title} />
+          </h3>
+          {PHOTOS[photoBody] && <p className="text-[10px] font-semibold leading-tight text-ink-soft/80">Foto: {PHOTOS[photoBody].credit}</p>}
+        </div>
       </header>
       {Visual && (
         <div className={`rounded-xl bg-card/70 p-1 ${fill ? 'lg:min-h-0 lg:flex-1' : ''}`}>
@@ -52,7 +56,7 @@ export default function DiscoveryCard({ discovery, compact = false, fill = false
         </div>
       )}
       <div className="flex items-start gap-2">
-        <p className="flex-1 text-ink-soft">
+        <p className="flex-1 leading-snug text-ink-soft">
           <RichText text={discovery.text} />
         </p>
         <SpeakButton text={`${discovery.title}. ${discovery.text}`} size="sm" />

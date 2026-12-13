@@ -75,14 +75,14 @@ function MissionShell({ missionId }) {
 
   return (
     <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3 sm:gap-3">
         <Link
           to="/mapa"
           className="inline-flex items-center gap-1.5 rounded-xl bg-card px-3 py-2 font-bold text-ink-soft transition hover:bg-edge hover:text-ink"
         >
-          <ArrowLeft size={18} aria-hidden="true" /> Mapa
+          <ArrowLeft size={18} aria-hidden="true" /> <span className="sr-only sm:not-sr-only">Mapa</span>
         </Link>
-        <h1 className="flex items-center gap-2 text-xl font-black sm:text-2xl">
+        <h1 className="flex min-w-0 flex-1 items-center gap-2 text-lg font-black leading-tight sm:flex-none sm:text-2xl">
           <span aria-hidden="true">{stop.emoji}</span>
           <span>
             <span className="block text-xs font-bold uppercase tracking-wide" style={{ color: stop.color }}>
@@ -103,7 +103,7 @@ function MissionShell({ missionId }) {
         </div>
         <p className="ml-auto flex gap-0.5 text-astro lg:ml-0" aria-label={`${mission.stars} de 3 estrellas`}>
           {[1, 2, 3].map((n) => (
-            <Star key={n} size={22} fill={n <= mission.stars ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Star key={n} className="h-4 w-4 sm:h-[22px] sm:w-[22px]" fill={n <= mission.stars ? 'currentColor' : 'none'} aria-hidden="true" />
           ))}
         </p>
       </div>

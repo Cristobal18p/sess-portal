@@ -39,7 +39,7 @@ export default function ExplorePanel({ discoveries, found, shown, onShow, goal, 
 
       {goal && <GoalCard {...goal} className="hidden lg:flex" />}
 
-      <div className="lg:min-h-56 lg:flex-1">
+      <div className="lg:min-h-60 lg:flex-1">
         {current ? (
           <DiscoveryCard key={current.id} discovery={current} fill />
         ) : (
