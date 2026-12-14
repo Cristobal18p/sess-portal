@@ -26,11 +26,12 @@ export default function Navbar({ onOpenJournal }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-edge bg-space/90 backdrop-blur">
+    // @container: los textos se esconden según el espacio real, también cuando el estudiante agranda la letra
+    <header className="@container sticky top-0 z-30 border-b border-edge bg-space/90 backdrop-blur">
       <nav className="mx-auto flex max-w-6xl items-center gap-1 px-1.5 py-2 sm:gap-3 sm:px-4 sm:py-2.5" aria-label="Principal">
         <Link to="/" className="flex shrink-0 items-center gap-2 rounded-xl font-extrabold text-ink sm:pr-2">
           <img src="/favicon.svg" alt="" className="h-7 w-7 sm:h-9 sm:w-9" />
-          <span className="hidden whitespace-nowrap leading-tight lg:block">
+          <span className="hidden whitespace-nowrap leading-tight @min-[56rem]:block">
             Explorando el
             <br />
             Sistema Solar
@@ -58,7 +59,7 @@ export default function Navbar({ onOpenJournal }) {
                 }
               >
                 <Icon size={19} aria-hidden="true" />
-                <span className="hidden xl:inline">{label}</span>
+                <span className="hidden @min-[72rem]:inline">{label}</span>
               </NavLink>
             </li>
           ))}

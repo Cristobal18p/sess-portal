@@ -111,13 +111,14 @@ export default function MissionLaunch({ missionId, goNext }) {
               </div>
             </div>
           ) : (
-            <div className="flex h-full flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:gap-5">
-              <div className={`flex items-center gap-3 @2xl:flex-1 ${longOptions ? '@2xl:min-w-[17rem]' : '@2xl:min-w-0'}`}>
+            // Dos columnas como máximo (texto | opciones y botones): así cabe aunque la letra esté grande
+            <div className="flex h-full flex-col gap-4 @3xl:flex-row @3xl:items-center @3xl:gap-5">
+              <div className="flex min-w-0 items-center gap-3 @3xl:flex-1">
                 <AstroAvatar mood={mood} talking={speaking} size={56} />
                 <div className="min-w-0 flex-1" aria-live="polite">
                   {answer ? (
                     <div key={answer} className="animate-pop">
-                      <p className="text-sm font-bold leading-snug text-ink-soft">{plainText(curiosity.question)}</p>
+                      <p className="text-sm font-bold leading-snug text-ink-soft lg:@max-3xl:hidden">{plainText(curiosity.question)}</p>
                       <p className="text-lg font-extrabold leading-snug">
                         <span className={isRight ? 'text-success' : 'text-astro'}>{isRight ? '¡Correcto!' : '¡Casi!'}</span>{' '}
                         <RichText text={explain(answer)} />
@@ -135,7 +136,7 @@ export default function MissionLaunch({ missionId, goNext }) {
                 </div>
                 <SpeakButton text={answer ? spoken(answer) : curiosity.question} />
               </div>
-              <div className={`flex flex-col gap-2 @2xl:shrink-0 ${longOptions ? '@2xl:w-[23rem]' : '@2xl:w-52'}`}>
+              <div className="flex flex-1 flex-col gap-2 @3xl:w-[25rem] @3xl:flex-none">
                 <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label={plainText(curiosity.question)}>
                   {curiosity.options.map((o) => {
                     const picked = answer === o.id;
@@ -165,15 +166,15 @@ export default function MissionLaunch({ missionId, goNext }) {
                 </div>
                 {!answer && <p className="text-sm text-ink-soft">Elige lo que crees. Si no aciertas, no pasa nada: Astro te lo explica.</p>}
                 {answer && !isRight && <p className="text-sm font-bold text-ink-soft">En amarillo, tu idea. En verde, la correcta.</p>}
+                {answer && (
+                  <div className="mt-auto flex flex-row-reverse flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-card pt-1 lg:sticky lg:bottom-0">
+                    <NextStepButton label={isRight ? '¡A explorar!' : 'Descubrir por qué'} onClick={goNext} small />
+                    <button type="button" onClick={() => setScene(0)} className="font-bold text-control hover:underline">
+                      Ver la historia otra vez
+                    </button>
+                  </div>
+                )}
               </div>
-              {answer && (
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 @2xl:mt-0 @2xl:shrink-0 @2xl:flex-col @2xl:items-end">
-                  <NextStepButton label={isRight ? '¡A explorar!' : 'Descubrir por qué'} onClick={goNext} small />
-                  <button type="button" onClick={() => setScene(0)} className="font-bold text-control hover:underline">
-                    Ver la historia otra vez
-                  </button>
-                </div>
-              )}
             </div>
           )}
         </div>
