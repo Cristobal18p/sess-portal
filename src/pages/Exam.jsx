@@ -10,7 +10,8 @@ import ProtectedRoute from '../components/routing/ProtectedRoute';
 import AstroAvatar from '../components/astro/AstroAvatar';
 import SpeakButton from '../components/ui/SpeakButton';
 import Certificate from '../components/exam/Certificate';
-import AutoNext from '../components/ui/AutoNext';
+import Celebration from '../components/ui/Celebration';
+import NextStepButton from '../components/mission/NextStepButton';
 import PracticeCard from '../components/materials/PracticeCard';
 import { useMaterialViewer } from '../hooks/useMaterialViewer';
 
@@ -241,7 +242,7 @@ function Result({ score, answers, attempt, onRetry, onCertificate }) {
     return ids.map((id) => STOP_BY_ID[id]);
   }, [attempt, answers]);
 
-  // A dónde llevar al niño después del resultado
+  // A dónde puede ir después del resultado (con un botón: nada avanza solo)
   const next = (() => {
     if (passed && certificateEligible) return { to: 'tu certificado', go: onCertificate };
     if (passed) {
@@ -321,7 +322,12 @@ function Result({ score, answers, attempt, onRetry, onCertificate }) {
         </p>
       )}
 
-      {next && <AutoNext key={next.to} to={next.to} onGo={next.go} seconds={passed ? 6 : 10} tone={passed ? 'success' : 'astro'} />}
+      {next && (
+        <div className="flex justify-center">
+          <NextStepButton label={`Ir a ${next.to}`} onClick={next.go} small />
+        </div>
+      )}
+      {passed && <Celebration />}
 
       <div className="flex flex-wrap justify-center gap-3">
         <button

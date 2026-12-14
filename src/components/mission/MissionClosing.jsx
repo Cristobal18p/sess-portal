@@ -8,7 +8,7 @@ import AstroAvatar from '../astro/AstroAvatar';
 import { useNarration } from '../../hooks/useNarration';
 import SpeakButton from '../ui/SpeakButton';
 import NextStepButton from './NextStepButton';
-import AutoNext from '../ui/AutoNext';
+import Celebration from '../ui/Celebration';
 import RealClip from './RealClip';
 import DiscoveryCard from './DiscoveryCard';
 import PracticeCard from '../materials/PracticeCard';
@@ -26,8 +26,7 @@ export default function MissionClosing({ missionId }) {
   const recap = closing.recap(answerLabel ?? '?');
   const { narrate, speaking } = useNarration();
   const [justDone, setJustDone] = useState(false); // la misión se cumplió en esta visita
-  const [counting, setCounting] = useState(true); // cuenta regresiva al mapa (se detiene con "Quedarme aquí" o al abrir un juego)
-  const { openMaterial, viewer, isOpen } = useMaterialViewer();
+  const { openMaterial, viewer } = useMaterialViewer();
   const practice = MATERIAL_BY_ID[MISSION_PRACTICE[missionId]];
 
   useEffect(() => {
@@ -102,23 +101,26 @@ export default function MissionClosing({ missionId }) {
       ) : (
         <div className="animate-pop flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-3xl border-2 border-success/60 bg-success/10 px-3 py-2.5 text-center">
           <div className="flex items-center gap-2">
-            <span className="text-3xl" aria-hidden="true">
+            <span className={`text-3xl ${justDone ? 'trophy-win' : ''}`} aria-hidden="true">
               🏆
             </span>
             <p className="text-xl font-black leading-tight text-success">¡Misión cumplida!</p>
             <p className="flex gap-1 text-astro" aria-label={`${state.stars} de 3 estrellas`}>
               {[1, 2, 3].map((n) => (
-                <Star key={n} size={20} fill={n <= state.stars ? 'currentColor' : 'none'} aria-hidden="true" />
+                <Star
+                  key={n}
+                  size={20}
+                  fill={n <= state.stars ? 'currentColor' : 'none'}
+                  aria-hidden="true"
+                  className={justDone && n <= state.stars ? 'star-win' : undefined}
+                  style={{ animationDelay: `${300 + n * 250}ms` }}
+                />
               ))}
             </p>
           </div>
-          {justDone && counting ? (
-            <div className="basis-full">
-              <AutoNext to="el mapa" onGo={() => navigate('/mapa')} paused={isOpen} compact onStop={() => setCounting(false)} />
-            </div>
-          ) : (
-            <NextStepButton label={justDone ? 'Ir al mapa' : 'Volver al mapa'} onClick={() => navigate('/mapa')} small />
-          )}
+          {/* Nada avanza solo: el estudiante mira el video, juega o vuelve al mapa cuando quiera */}
+          <NextStepButton label={justDone ? 'Ir al mapa' : 'Volver al mapa'} onClick={() => navigate('/mapa')} small />
+          {justDone && <Celebration />}
         </div>
       )}
 
