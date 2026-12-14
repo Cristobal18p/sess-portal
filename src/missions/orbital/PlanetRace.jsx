@@ -131,8 +131,11 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
       )}
 
       {phase === 'result' && !finished && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-3">
-          <div className="min-w-0 flex-1">
+        // Al fallar, el botón va a la izquierda: a la derecha lo taparía el aviso de Astro
+        <div
+          className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-3 ${mustRetry ? 'flex-row-reverse justify-end' : 'justify-between'}`}
+        >
+          <div className={mustRetry ? 'min-w-0' : 'min-w-0 flex-1'}>
             <p className={`text-lg font-extrabold ${correct ? 'text-success' : round > 0 ? 'text-alert' : ''}`}>
               🏁 Ganó {winner.name}. {correct ? '¡Lo predijiste!' : `Tú elegiste a ${theName(BODY_BY_ID[pick])}.`}
             </p>

@@ -174,8 +174,11 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
       </div>
 
       {phase === 'result' && !finished && (
-        <div className="animate-pop flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-2.5">
-          <div className="min-w-0 flex-1">
+        // Al fallar, el botón va a la izquierda: a la derecha lo taparía el aviso de Astro
+        <div
+          className={`animate-pop flex flex-wrap items-center gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-2.5 ${right ? 'justify-between' : 'flex-row-reverse justify-end'}`}
+        >
+          <div className={right ? 'min-w-0 flex-1' : 'min-w-0'}>
             <p className={`text-lg font-extrabold ${right ? 'text-success' : 'text-alert'}`}>
               {right ? '¡Bien predicho!' : 'Casi.'} La nave {answer ? 'sí' : 'no'} cruzó el cinturón.
             </p>
