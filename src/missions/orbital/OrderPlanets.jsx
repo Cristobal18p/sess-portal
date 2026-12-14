@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { HelpCircle } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
 import { ASTRO } from '../../data/astroLines';
@@ -10,6 +10,52 @@ import HandDemo, { useHandDemo } from '../../components/sims/HandDemo';
 const SUN_X = 20;
 const MID_Y = 150;
 const slotX = (order) => 165 + (order - 1) * 111;
+
+// Detecta si la pantalla es >= 640 px para usar órbitas horizontales o verticales (móvil).
+function useWide() {
+  const [wide, setWide] = useState(() => (typeof window === 'undefined' ? true : window.matchMedia('(min-width: 640px)').matches));
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const onChange = (e) => setWide(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return wide;
+}
+
+// Geometría de cada órbita y su casilla según orientación (horizontal en escritorio, vertical en celular).
+function slotGeom(order, wide) {
+  if (wide) {
+    const x = slotX(order);
+    const r = x - SUN_X;
+    const a = 0.5;
+    return {
+      cx: x,
+      cy: MID_Y,
+      slotR: 40,
+      arc: `M ${SUN_X + r * Math.cos(a)} ${MID_Y - r * Math.sin(a)} A ${r} ${r} 0 0 1 ${SUN_X + r * Math.cos(a)} ${MID_Y + r * Math.sin(a)}`,
+      labelProps: { x, y: MID_Y + 68, textAnchor: 'middle', fontSize: 19 },
+      numSize: 26,
+      pointerPos: { x, y: MID_Y - 56 },
+    };
+  }
+  const sunY = -28;
+  const r = 68 + order * 53;
+  const side = order % 2 ? -1 : 1;
+  const cx = 180 + side * 58;
+  const cy = sunY + Math.sqrt(r * r - 58 * 58);
+  const span = Math.min(165, r * 0.92);
+  const edgeY = sunY + Math.sqrt(r * r - span * span);
+  return {
+    cx,
+    cy,
+    slotR: 28,
+    arc: `M ${180 - span} ${edgeY} A ${r} ${r} 0 0 0 ${180 + span} ${edgeY}`,
+    labelProps: { x: cx - side * 38, y: cy + 6, textAnchor: side < 0 ? 'start' : 'end', fontSize: 18 },
+    numSize: 22,
+    pointerPos: { x: cx, y: cy - 34 },
+  };
+}
 
 function shuffled(list) {
   const copy = [...list];
@@ -24,6 +70,7 @@ function shuffled(list) {
 
 export default function OrderPlanets({ hintLevel, finished, onProgress, onMistake, onComplete }) {
   const prefix = `ord${useId().replace(/:/g, '')}`;
+  const wide = useWide();
   const { setAstro } = useSession();
   const tray = useMemo(() => shuffled(PLANETS), []);
   const [placed, setPlaced] = useState({}); // order -> planet
@@ -71,14 +118,17 @@ export default function OrderPlanets({ hintLevel, finished, onProgress, onMistak
         playing={demo.playing && !finished}
         onDone={demo.done}
       />
-      <div className="rounded-2xl bg-space lg:min-h-0 lg:flex-1">
-      <svg viewBox="0 0 1000 300" className="mx-auto h-auto w-full select-none lg:h-full" role="group" aria-label="Órbitas para ordenar">
+      <div className="rounded-2xl bg-space lg:min-h-48 lg:flex-1">
+      <svg
+        viewBox={wide ? '0 0 1000 300' : '0 0 360 515'}
+        className="mx-auto h-auto w-full select-none lg:h-full"
+        role="group"
+        aria-label="Órbitas para ordenar"
+      >
         <BodyGradients prefix={prefix} />
-        <BodyGlyph body={SUN} x={SUN_X} y={MID_Y} r={95} prefix={prefix} />
+        <BodyGlyph body={SUN} x={wide ? SUN_X : 180} y={wide ? MID_Y : -28} r={wide ? 95 : 86} prefix={prefix} />
         {PLANETS.map((p) => {
-          const x = slotX(p.order);
-          const r = x - SUN_X;
-          const a = 0.5;
+          const g = slotGeom(p.order, wide);
           const glow = (showMe && nextEmpty.order === p.order) || wrongSlot === p.order;
           const color = wrongSlot === p.order ? '#FB7185' : glow ? '#FBBF24' : '#475569';
           const planet = placed[p.order];
@@ -94,28 +144,28 @@ export default function OrderPlanets({ hintLevel, finished, onProgress, onMistak
               className={`outline-none ${planet || finished ? '' : 'cursor-pointer'} ${wrongSlot === p.order ? 'animate-wrong' : ''}`}
               style={{ transformBox: 'fill-box' }}
             >
-              <path
-                d={`M ${SUN_X + r * Math.cos(a)} ${MID_Y - r * Math.sin(a)} A ${r} ${r} 0 0 1 ${SUN_X + r * Math.cos(a)} ${MID_Y + r * Math.sin(a)}`}
-                fill="none"
-                stroke={color}
-                strokeWidth={glow ? 4 : 2}
-                strokeDasharray={planet ? undefined : '4 7'}
-              />
-              <circle cx={x} cy={MID_Y} r="40" fill={picked && !planet ? '#38BDF81A' : '#1E293B'} stroke={color} strokeWidth={glow ? 4 : 2} />
+              <path d={g.arc} fill="none" stroke={color} strokeWidth={glow ? 4 : 2} strokeDasharray={planet ? undefined : '4 7'} />
+              <circle cx={g.cx} cy={g.cy} r={g.slotR} fill={picked && !planet ? '#38BDF81A' : '#1E293B'} stroke={color} strokeWidth={glow ? 4 : 2} />
               {planet ? (
-                <BodyGlyph body={planet} x={x} y={MID_Y} r={Math.min(planet.size, 24) * (planet.rings ? 0.75 : 1)} prefix={prefix} />
+                <BodyGlyph
+                  body={planet}
+                  x={g.cx}
+                  y={g.cy}
+                  r={Math.min(planet.size, wide ? 24 : 18) * (planet.rings ? 0.75 : 1)}
+                  prefix={prefix}
+                />
               ) : (
-                <text x={x} y={MID_Y + 9} textAnchor="middle" fontSize="26" fontWeight="900" fill="#64748B">
+                <text x={g.cx} y={g.cy + g.numSize * 0.34} textAnchor="middle" fontSize={g.numSize} fontWeight="900" fill="#64748B">
                   {p.order}
                 </text>
               )}
               {planet && (
-                <text x={x} y={MID_Y + 68} textAnchor="middle" fontSize="19" fontWeight="800" fill="#F1F5F9">
+                <text {...g.labelProps} fontWeight="800" fill="#F1F5F9">
                   {planet.name}
                 </text>
               )}
               {showMe && nextEmpty.order === p.order && (
-                <text x={x} y={MID_Y - 56} textAnchor="middle" fontSize="34" className="svg-bounce">
+                <text x={g.pointerPos.x} y={g.pointerPos.y} textAnchor="middle" fontSize={wide ? 34 : 28} className="svg-bounce">
                   👇
                 </text>
               )}

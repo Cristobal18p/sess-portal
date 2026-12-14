@@ -7,7 +7,8 @@ import { MYTH_OR_FACT } from '../data/finalData';
 import ProtectedRoute from '../components/routing/ProtectedRoute';
 import AstroAvatar from '../components/astro/AstroAvatar';
 import SpeakButton from '../components/ui/SpeakButton';
-import AutoNext from '../components/ui/AutoNext';
+import Celebration from '../components/ui/Celebration';
+import NextStepButton from '../components/mission/NextStepButton';
 import PracticeCard from '../components/materials/PracticeCard';
 import { useMaterialViewer } from '../hooks/useMaterialViewer';
 
@@ -30,7 +31,7 @@ const CHOICES = [
 function MythOrFact() {
   const { dispatch } = useSession();
   const navigate = useNavigate();
-  const { openMaterial, viewer, isOpen } = useMaterialViewer();
+  const { openMaterial, viewer } = useMaterialViewer();
   const stop = STOP_BY_ID.activity;
   const [queue, setQueue] = useState(() => MYTH_OR_FACT.map((s) => s.id));
   const [withHint, setWithHint] = useState(() => new Set()); // afirmaciones que ya se fallaron una vez
@@ -95,7 +96,10 @@ function MythOrFact() {
           <div className="flex flex-col gap-3">
             <p className="text-2xl font-black">¡Separaste todos los mitos de las realidades!</p>
             <p className="text-lg text-ink-soft">Ya puedes presentar el examen final. Necesitas 7 de 10 para ganar tu certificado.</p>
-            <AutoNext to="el examen 📝" onGo={() => navigate('/examen')} paused={isOpen} />
+            <div className="flex justify-center sm:justify-start">
+              <NextStepButton label="Ir al examen 📝" onClick={() => navigate('/examen')} small />
+            </div>
+            <Celebration />
           </div>
           <div className="sm:col-span-2">
             <PracticeCard

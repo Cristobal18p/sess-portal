@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
+import { useReveal } from '../../hooks/useReveal';
 import { BODY_BY_ID } from '../../data/planetsData';
-import PlanetRow, { BELT, ROW_POS, ROW_Y } from '../../components/sims/PlanetRow';
+import PlanetRow, { BELT, ROW_POS, ROW_VIEW, ROW_Y } from '../../components/sims/PlanetRow';
 import { prefersReducedMotion } from '../../components/sims/SolarSystem';
 
 // Nivel 2 · ¿Cruzará el cinturón? Predecir si una nave atraviesa el cinturón de asteroides y comprobarlo.
@@ -50,12 +51,14 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
   const trip = trips[index];
   const answer = crosses(trip);
   const right = guess === answer;
+  const resultRef = useReveal(phase === 'result' && !finished);
 
   useEffect(() => {
     setAstro('idle', `Viaje ${index + 1} de ${trips.length}: de ${named(trip.from)} a ${named(trip.to)}. ¿Cruzará el cinturón?`);
   }, [index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  const rowRef = useRef(null);
 
   const fly = (value) => {
     if (phase !== 'predict' || finished) return;
@@ -106,6 +109,12 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
   const lift = 70;
   const at = (k) => ({ x: a.x + (b.x - a.x) * k, y: y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * lift });
   const pos = at(p);
+
+  // En celular la fila no cabe completa: la vista sigue a la nave durante el viaje
+  useEffect(() => {
+    const el = rowRef.current;
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (pos.x / ROW_VIEW.w) * el.scrollWidth - el.clientWidth / 2;
+  }, [pos.x]);
   const ahead = at(Math.min(1, p + 0.02));
   const angle = (Math.atan2(ahead.y - pos.y, ahead.x - pos.x) * 180) / Math.PI;
   const trail = Array.from({ length: 24 }, (_, i) => at((i / 23) * p));
@@ -133,7 +142,7 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
     <div className="flex flex-col gap-3 lg:h-full">
       <div key={trip.id} className="animate-pop flex flex-wrap items-center gap-3 rounded-2xl border-2 border-astro/50 bg-space px-4 py-2.5">
         <span className="text-3xl" aria-hidden="true">🚀</span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-40 flex-1">
           <p className="text-sm font-bold uppercase tracking-wide text-astro">
             Viaje {index + 1} de {trips.length}
           </p>
@@ -147,7 +156,7 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl bg-space p-2 sm:overflow-visible lg:min-h-0 lg:flex-1">
+      <div ref={rowRef} className="overflow-x-auto rounded-2xl bg-space p-2 sm:overflow-visible lg:min-h-48 lg:flex-1">
         <PlanetRow
           fill
           highlight={new Set([trip.from, trip.to])}
@@ -167,8 +176,12 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
       </div>
 
       {phase === 'result' && !finished && (
-        <div className="animate-pop flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-2.5">
-          <div className="min-w-0 flex-1">
+        // Al fallar, el botón va a la izquierda: a la derecha lo taparía el aviso de Astro
+        <div
+          ref={resultRef}
+          className={`animate-pop flex flex-wrap items-center gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-2.5 ${right ? 'justify-between' : 'flex-row-reverse justify-end'}`}
+        >
+          <div className={right ? 'min-w-0 flex-1 basis-full sm:basis-0' : 'min-w-0 basis-full sm:basis-auto'}>
             <p className={`text-lg font-extrabold ${right ? 'text-success' : 'text-alert'}`}>
               {right ? '¡Bien predicho!' : 'Casi.'} La nave {answer ? 'sí' : 'no'} cruzó el cinturón.
             </p>

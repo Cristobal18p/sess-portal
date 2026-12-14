@@ -37,7 +37,7 @@ export const SAFETY = [
 // §8.3
 export const FOR_ALL = [
   { id: 'voice', icon: '🔊', title: 'Astro lee en voz alta', text: 'En las misiones puedes escuchar cada texto.' },
-  { id: 'font', icon: '🔠', title: 'Letra más grande', text: 'Usa A− y A+ arriba.' },
+  { id: 'font', icon: '🔠', title: 'Letra más grande', text: 'En computadora usa A− y A+ arriba; en celular, amplía con dos dedos.' },
   { id: 'keys', icon: '⌨️', title: 'Con teclado', text: 'Todo se puede hacer sin mouse.' },
   { id: 'motion', icon: '🌙', title: 'Menos movimiento', text: 'Si tu computadora pide menos animaciones, la app las calma.' },
 ];

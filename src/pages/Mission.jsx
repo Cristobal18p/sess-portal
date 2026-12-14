@@ -75,14 +75,14 @@ function MissionShell({ missionId }) {
 
   return (
     <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-3 sm:gap-3">
         <Link
           to="/mapa"
           className="inline-flex items-center gap-1.5 rounded-xl bg-card px-3 py-2 font-bold text-ink-soft transition hover:bg-edge hover:text-ink"
         >
-          <ArrowLeft size={18} aria-hidden="true" /> Mapa
+          <ArrowLeft size={18} aria-hidden="true" /> <span className="sr-only sm:not-sr-only">Mapa</span>
         </Link>
-        <h1 className="flex items-center gap-2 text-xl font-black sm:text-2xl">
+        <h1 className="flex min-w-0 flex-1 items-center gap-2 text-lg font-black leading-tight sm:flex-none sm:text-2xl">
           <span aria-hidden="true">{stop.emoji}</span>
           <span>
             <span className="block text-xs font-bold uppercase tracking-wide" style={{ color: stop.color }}>
@@ -103,7 +103,7 @@ function MissionShell({ missionId }) {
         </div>
         <p className="ml-auto flex gap-0.5 text-astro lg:ml-0" aria-label={`${mission.stars} de 3 estrellas`}>
           {[1, 2, 3].map((n) => (
-            <Star key={n} size={22} fill={n <= mission.stars ? 'currentColor' : 'none'} aria-hidden="true" />
+            <Star key={n} className="h-4 w-4 sm:h-[22px] sm:w-[22px]" fill={n <= mission.stars ? 'currentColor' : 'none'} aria-hidden="true" />
           ))}
         </p>
       </div>
@@ -111,11 +111,13 @@ function MissionShell({ missionId }) {
       {!StepView?.ownGuide && (
         <div className="sticky top-16 z-20 -mx-2 bg-space/90 px-2 py-1 backdrop-blur lg:static lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
           <AstroGuide compact autoSpeak withPopup />
-          <AstroPopup />
         </div>
       )}
+      {/* También en Despegue y Cierre: ahí avisa, por ejemplo, que un paso sigue cerrado */}
+      <AstroPopup />
 
-      <section aria-label={`Paso ${step.number}: ${step.title}`} className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+      {/* Cada paso llena el alto disponible; si la ventana es muy baja conserva 23rem y se desplaza, sin encimarse */}
+      <section aria-label={`Paso ${step.number}: ${step.title}`} className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-[minmax(23rem,1fr)] lg:overflow-y-auto">
         {StepView ? (
           <Suspense fallback={<Loading />}>
             <StepView key={step.key} missionId={missionId} goNext={goNext} />

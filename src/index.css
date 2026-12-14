@@ -13,11 +13,19 @@
   --color-alert: #fb7185;
 }
 
+/* Tamaño base según la pantalla: como casi todo se mide en rem, la app entera se ajusta con él */
+:root { --font-base: 17px; }
+@media (min-width: 1024px) and (max-height: 720px) { :root { --font-base: 15px; } } /* laptops bajitas */
+@media (min-width: 1024px) and (max-height: 620px) { :root { --font-base: 14px; } }
+@media (min-width: 1800px) and (min-height: 900px) { :root { --font-base: 20px; } } /* monitores grandes */
+@media (min-width: 2400px) and (min-height: 1200px) { :root { --font-base: 24px; } }
+
 html {
   /* La escala de letra (A− / A+) se aplica cambiando este tamaño desde la app */
-  font-size: calc(17px * var(--font-scale, 1));
+  font-size: calc(var(--font-base) * var(--font-scale, 1));
   background: var(--color-space);
   color: var(--color-ink);
+  color-scheme: dark; /* barras de desplazamiento oscuras */
 }
 
 body {
@@ -220,4 +228,31 @@ video::cue {
 .flip[aria-pressed='true'] .flip-inner { transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) {
   .flip-inner { transition: none; }
+}
+
+/* ---------- Logro: confeti, trofeo y estrellas (una sola vez) ---------- */
+@keyframes confetti-fly {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; animation-timing-function: cubic-bezier(.15,.7,.4,1); }
+  6% { opacity: 1; }
+  38% { transform: translate(calc(var(--x) * .75), var(--up)) rotate(calc(var(--spin) * .5)); opacity: 1; animation-timing-function: cubic-bezier(.5,0,.8,.6); }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--x), 12vh) rotate(var(--spin)); opacity: 0; }
+}
+.confetti-piece { position: absolute; bottom: 0; animation: confetti-fly 3s both; will-change: transform, opacity; }
+@keyframes trophy-win {
+  0% { transform: scale(0) rotate(-30deg); }
+  45% { transform: scale(1.7) rotate(12deg); }
+  65% { transform: scale(.9) rotate(-8deg); }
+  82% { transform: scale(1.2) rotate(4deg); }
+  100% { transform: none; }
+}
+.trophy-win { display: inline-block; animation: trophy-win 900ms ease-out both; }
+@keyframes star-win {
+  0% { transform: scale(0) rotate(-90deg); opacity: 0; }
+  60% { transform: scale(1.8) rotate(15deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.star-win { animation: star-win 520ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece, .trophy-win, .star-win { animation: none; }
 }

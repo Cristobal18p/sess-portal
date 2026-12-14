@@ -7,7 +7,7 @@ export const ASTRO = {
   mapIntro: { id: 'astro-map-intro', text: 'Este es nuestro mapa. Las paradas se abren en orden.' },
   mapNext: (title) => ({ id: null, text: `Nuestra próxima parada: ${title}. ¡Vamos!` }),
   mapLocked: (prevTitle) => ({ id: null, text: `¡Casi! Primero terminemos ${prevTitle}.` }),
-  mapDone: { id: 'astro-map-done', text: '¡Completaste toda la ruta! Eres un gran explorador.' },
+  mapDone: { id: 'astro-map-done', text: '¡Completaste toda la ruta! Tu certificado está en el Examen final.' },
   missionSoon: { id: 'astro-mission-soon', text: 'Estoy preparando esta misión. ¡Muy pronto!' },
   stepLocked: { id: 'astro-step-locked', text: 'Primero terminemos el paso anterior.' },
   exitWarning: { id: 'astro-exit-warning', text: 'Si sales ahora, perderás este avance. ¿Seguro?' },

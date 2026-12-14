@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
+import { useReveal } from '../../hooks/useReveal';
 import { BODY_BY_ID, periodOf } from '../../data/planetsData';
 import SolarSystem, { VIEW, orbitRx, useOrbitClock } from '../../components/sims/SolarSystem';
+import RichText from '../../components/ui/RichText';
 import { BodyIcon } from '../../components/sims/BodyGlyph';
 
 // Nivel 2 · ¿Quién llega primero? Predecir y comprobar con una carrera.
@@ -79,6 +81,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
   const outer = orbitRx(pair[1]);
   const showWinner = hintLevel >= 3 && phase === 'predict';
   const mustRetry = phase === 'result' && round > 0 && !correct;
+  const resultRef = useReveal(phase === 'result' && !finished);
 
   return (
     <div className="flex flex-col gap-3 lg:h-full">
@@ -88,7 +91,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
         ))}
       </div>
 
-      <div className="rounded-2xl bg-space p-2 lg:min-h-0 lg:flex-1">
+      <div className="rounded-2xl bg-space p-2 lg:min-h-48 lg:flex-1">
         <SolarSystem
           angles={angles}
           visible={pair.map((p) => p.id)}
@@ -97,6 +100,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
           pointer={showWinner ? winner.id : null}
           zoom
           fill
+          bodyScale={1.3}
           ariaLabel="Carrera de planetas"
         >
           <line x1={VIEW.cx + 60} y1={VIEW.cy} x2={VIEW.cx + outer + 30} y2={VIEW.cy} stroke="#FBBF24" strokeWidth="3" strokeDasharray="10 6" />
@@ -129,8 +133,12 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
       )}
 
       {phase === 'result' && !finished && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-3">
-          <div className="min-w-0 flex-1">
+        // Al fallar, el botón va a la izquierda: a la derecha lo taparía el aviso de Astro
+        <div
+          ref={resultRef}
+          className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-3 ${mustRetry ? 'flex-row-reverse justify-end' : 'justify-between'}`}
+        >
+          <div className={mustRetry ? 'min-w-0 basis-full sm:basis-auto' : 'min-w-0 flex-1 basis-full sm:basis-0'}>
             <p className={`text-lg font-extrabold ${correct ? 'text-success' : round > 0 ? 'text-alert' : ''}`}>
               🏁 Ganó {winner.name}. {correct ? '¡Lo predijiste!' : `Tú elegiste a ${theName(BODY_BY_ID[pick])}.`}
             </p>
@@ -140,7 +148,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
                 {why}
               </p>
             )}
-            {round === 0 && <p className="mt-1 font-extrabold text-astro">💡 {challenge.idea.text}</p>}
+            {round === 0 && <p className="mt-1 font-extrabold text-astro">💡 <RichText text={challenge.idea.text} /></p>}
           </div>
           {mustRetry ? (
             <button type="button" onClick={retry} className="rounded-2xl bg-control px-5 py-3 font-extrabold text-space hover:brightness-110">

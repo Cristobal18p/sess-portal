@@ -26,11 +26,12 @@ export default function Navbar({ onOpenJournal }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-edge bg-space/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4" aria-label="Principal">
-        <Link to="/" className="flex shrink-0 items-center gap-2 rounded-xl pr-2 font-extrabold text-ink">
-          <img src="/favicon.svg" alt="" className="h-9 w-9" />
-          <span className="hidden whitespace-nowrap leading-tight sm:block">
+    // @container: los textos se esconden según el espacio real, también cuando el estudiante agranda la letra
+    <header className="@container sticky top-0 z-30 border-b border-edge bg-space/90 backdrop-blur">
+      <nav className="mx-auto flex max-w-6xl items-center gap-1 px-1.5 py-2 sm:gap-3 sm:px-4 sm:py-2.5" aria-label="Principal">
+        <Link to="/" className="flex shrink-0 items-center gap-2 rounded-xl font-extrabold text-ink sm:pr-2">
+          <img src="/favicon.svg" alt="" className="h-7 w-7 sm:h-9 sm:w-9" />
+          <span className="hidden whitespace-nowrap leading-tight @min-[56rem]:block">
             Explorando el
             <br />
             Sistema Solar
@@ -38,34 +39,35 @@ export default function Navbar({ onOpenJournal }) {
         </Link>
 
         {teacherMode && (
-          <span className="rounded-full border border-astro/50 bg-astro/10 px-2 py-0.5 text-xs font-bold text-astro sm:px-2.5">
+          <span className="rounded-full border border-astro/50 bg-astro/10 px-1.5 py-0.5 text-[11px] font-bold text-astro sm:px-2.5 sm:text-xs">
             <span className="hidden sm:inline">Modo </span>docente
           </span>
         )}
 
-        <ul className="flex items-center gap-1">
+        <ul className="flex items-center gap-0.5 sm:gap-1">
           {PAGES.map(({ to, label, Icon, end }) => (
-            <li key={to}>
+            // En celular el logo ya lleva al inicio, así que el enlace «Inicio» se oculta para que la barra quepa.
+            <li key={to} className={to === '/' ? 'hidden sm:block' : undefined}>
               <NavLink
                 to={to}
                 end={end}
                 aria-label={label}
                 className={({ isActive }) =>
-                  `flex items-center gap-1.5 rounded-xl px-2.5 py-2 font-bold transition xl:px-3 ${
+                  `flex items-center gap-1.5 rounded-xl px-1 py-2 font-bold transition sm:px-2.5 xl:px-3 ${
                     isActive ? 'bg-control/20 text-control' : 'text-ink-soft hover:bg-card hover:text-ink'
                   }`
                 }
               >
                 <Icon size={19} aria-hidden="true" />
-                <span className="hidden xl:inline">{label}</span>
+                <span className="hidden @min-[72rem]:inline">{label}</span>
               </NavLink>
             </li>
           ))}
         </ul>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <div
-            className="flex items-center gap-1.5 rounded-xl bg-card px-2 py-2 font-bold text-astro sm:px-3"
+            className="flex items-center gap-1 rounded-xl bg-card px-1.5 py-1.5 text-sm font-bold text-astro sm:gap-1.5 sm:px-3 sm:py-2 sm:text-base"
             title="Estrellas ganadas"
             aria-label={`Estrellas: ${totalStars} de ${TOTAL_STARS}`}
           >
@@ -79,7 +81,7 @@ export default function Navbar({ onOpenJournal }) {
           <button
             type="button"
             onClick={onOpenJournal}
-            className="flex items-center gap-1.5 rounded-xl bg-card px-2 py-2 font-bold text-success transition hover:bg-edge sm:px-3"
+            className="flex items-center gap-1 rounded-xl bg-card px-1.5 py-1.5 text-sm font-bold text-success transition hover:bg-edge sm:gap-1.5 sm:px-3 sm:py-2 sm:text-base"
             aria-label={`Abrir diario de descubrimientos: ${totalDiscoveries} de ${catalogDiscoveries}`}
           >
             <BookOpen size={18} aria-hidden="true" />
@@ -94,7 +96,7 @@ export default function Navbar({ onOpenJournal }) {
             <button
               type="button"
               onClick={toggleVoice}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+              className={`flex h-9 w-8 items-center justify-center rounded-xl transition sm:h-10 sm:w-10 ${
                 voiceOn ? 'bg-control/20 text-control' : 'bg-card text-ink-soft'
               } hover:bg-edge`}
               aria-pressed={voiceOn}

@@ -26,5 +26,5 @@ export function useMaterialViewer() {
   const close = useCallback(() => setCurrent(null), []);
   const viewer = current ? <MaterialViewer material={current} onClose={close} /> : null;
 
-  return { openMaterial, viewer, isOpen: current !== null, opened };
+  return { openMaterial, viewer, opened };
 }

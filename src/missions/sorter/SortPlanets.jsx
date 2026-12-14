@@ -58,7 +58,7 @@ export default function SortPlanets({ challenge, hintLevel, finished, onProgress
   };
 
   return (
-    <div ref={boxRef} className="relative flex flex-col gap-3 lg:h-full">
+    <div ref={boxRef} className="relative flex flex-col gap-3 lg:min-h-full">
       <HandDemo
         containerRef={boxRef}
         targets={['[data-demo="chip-mercury"]', '[data-demo="cap-rocky"]']}
@@ -66,7 +66,7 @@ export default function SortPlanets({ challenge, hintLevel, finished, onProgress
         onDone={demo.done}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:min-h-0 lg:flex-1">
+      <div className="grid gap-3 sm:grid-cols-2 lg:flex-1">
         {Object.values(GROUPS).map((g) => {
           const items = placed[g.id];
           const target = showMe && nextUnplaced.type === g.id;
@@ -78,7 +78,7 @@ export default function SortPlanets({ challenge, hintLevel, finished, onProgress
               onClick={() => drop(g.id)}
               disabled={finished}
               aria-label={`Cápsula ${g.name}: ${items.length} de 4`}
-              className={`relative flex min-h-40 flex-col items-center justify-center gap-3 rounded-[2rem] border-4 p-4 transition ${
+              className={`relative flex min-h-40 flex-col items-center justify-center gap-3 rounded-[2rem] border-4 p-2.5 transition sm:p-4 ${
                 target ? 'animate-ring' : ''
               } ${picked ? 'bg-space hover:brightness-125' : 'bg-space/70'}`}
               style={{ borderColor: picked || target ? g.color : '#334155' }}
@@ -91,20 +91,20 @@ export default function SortPlanets({ challenge, hintLevel, finished, onProgress
               <span className="text-2xl font-black" style={{ color: g.color }}>
                 <span aria-hidden="true">{g.icon}</span> {g.name}
               </span>
-              <span className="grid grid-cols-4 gap-2 sm:gap-3">
+              <span className="grid w-full max-w-sm grid-cols-4 gap-1.5 sm:gap-3">
                 {[0, 1, 2, 3].map((i) => {
                   const p = items[i];
                   return (
                     <span
                       key={i}
-                      className={`flex h-16 w-16 flex-col items-center justify-center rounded-full border-2 sm:h-20 sm:w-20 ${
+                      className={`flex aspect-square w-full flex-col items-center justify-center rounded-full border-2 ${
                         p ? 'animate-pop border-transparent bg-card' : 'border-dashed border-edge'
                       }`}
                     >
                       {p && (
                         <>
                           <BodyIcon body={p} size={36} />
-                          <span className="text-[10px] font-bold sm:text-xs">{p.name}</span>
+                          <span className="text-[11px] font-bold leading-tight">{p.name}</span>
                         </>
                       )}
                     </span>

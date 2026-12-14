@@ -14,12 +14,12 @@ export function litPath(m, r) {
   return `M 0 ${-r} A ${r} ${r} 0 0 ${outer} 0 ${r} A ${rx} ${r} 0 0 ${inner} 0 ${-r} Z`;
 }
 
-export default function MoonPhase({ angle, size = 80, red = false, label }) {
+export default function MoonPhase({ angle, size = 80, red = false, label, className = '' }) {
   const id = `ph${useId().replace(/:/g, '')}`;
   const r = 40;
   const a = norm(angle);
   return (
-    <svg width={size} height={size} viewBox="-46 -46 92 92" role="img" aria-label={label ?? 'La Luna vista desde la Tierra'}>
+    <svg width={size} height={size} viewBox="-46 -46 92 92" className={className} role="img" aria-label={label ?? 'La Luna vista desde la Tierra'}>
       <defs>
         <radialGradient id={`${id}-lit`} cx="40%" cy="35%" r="75%">
           <stop offset="0%" stopColor={red ? '#FCA5A5' : '#F8FAFC'} />

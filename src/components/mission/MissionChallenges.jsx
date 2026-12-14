@@ -79,7 +79,7 @@ export default function MissionChallenges({ missionId, goNext, levels }) {
   return (
     <section className="flex flex-col rounded-3xl border-2 border-edge bg-card p-3 lg:h-full" aria-label={`Nivel ${current}: ${challenge.title}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <ol className="flex flex-wrap gap-2" aria-label="Niveles">
+        <ol className="grid w-full grid-cols-3 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-2" aria-label="Niveles">
           {challenges.map((c) => {
             const done = stars >= c.level;
             const open = teacherMode || c.level <= stars + 1;
@@ -90,11 +90,11 @@ export default function MissionChallenges({ missionId, goNext, levels }) {
                   type="button"
                   onClick={() => openLevel(c.level)}
                   aria-current={active ? 'step' : undefined}
-                  className={`flex items-center gap-2 rounded-2xl border-2 px-3 py-1.5 text-left font-extrabold transition ${
+                  className={`flex h-full w-full flex-col items-start gap-0.5 rounded-2xl border-2 px-2 py-1.5 text-left text-[13px] font-extrabold transition sm:flex-row sm:items-center sm:gap-2 sm:px-3 sm:text-base ${
                     active ? 'border-astro bg-space' : 'border-edge bg-space/40 hover:border-ink-soft'
                   } ${open ? '' : 'opacity-50'}`}
                 >
-                  <Star size={20} className="shrink-0 text-astro" fill={done ? 'currentColor' : 'none'} aria-hidden="true" />
+                  <Star size={18} className="shrink-0 text-astro" fill={done ? 'currentColor' : 'none'} aria-hidden="true" />
                   <span className="leading-tight">
                     <span className="block text-[11px] uppercase tracking-wide text-ink-soft">Nivel {c.level}</span>
                     {c.title}
@@ -141,7 +141,7 @@ export default function MissionChallenges({ missionId, goNext, levels }) {
         </div>
       </div>
 
-      <div className="lg:min-h-0 lg:flex-1">
+      <div className="lg:-m-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:p-1">
         <Suspense fallback={<Loading />}>
           <Level
             key={`${current}-${attempt}`}

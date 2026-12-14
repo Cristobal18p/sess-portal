@@ -10,7 +10,8 @@ import ProtectedRoute from '../components/routing/ProtectedRoute';
 import AstroAvatar from '../components/astro/AstroAvatar';
 import SpeakButton from '../components/ui/SpeakButton';
 import Certificate from '../components/exam/Certificate';
-import AutoNext from '../components/ui/AutoNext';
+import Celebration from '../components/ui/Celebration';
+import NextStepButton from '../components/mission/NextStepButton';
 import PracticeCard from '../components/materials/PracticeCard';
 import { useMaterialViewer } from '../hooks/useMaterialViewer';
 
@@ -95,7 +96,7 @@ function ExamShell() {
         )}
       </div>
 
-      {phase === 'intro' && <Intro onStart={start} />}
+      {phase === 'intro' && <Intro onStart={start} onCertificate={() => setPhase('certificate')} />}
       {phase === 'question' && (
         <Question
           q={q}
@@ -117,19 +118,38 @@ function ExamShell() {
   );
 }
 
-function Intro({ onStart }) {
+function Intro({ onStart, onCertificate }) {
+  // Quien ya aprobó puede volver a su certificado sin repetir el examen
+  const { certificateEligible, progress } = useSession();
+  const won = certificateEligible;
   return (
     <div className="animate-pop flex flex-col items-center gap-4 rounded-3xl border-2 border-edge bg-card p-8 text-center">
       <AstroAvatar mood="idle" size={120} />
-      <p className="text-2xl font-black">¡Llegó la hora de demostrar que eres explorador!</p>
+      <p className="text-2xl font-black">{won ? '¡Ya tienes tu certificado de explorador!' : '¡Llegó la hora de demostrar que eres explorador!'}</p>
+      {won && progress.bestExamScore !== null && (
+        <p className="text-lg font-bold text-success">Tu mejor puntaje: {progress.bestExamScore} de 10</p>
+      )}
       <ul className="flex flex-col gap-1 text-lg text-ink-soft">
         <li>📝 Son 10 preguntas. Necesitas {PASSING_SCORE} para ganar tu certificado.</li>
         <li>💡 Puedes pedirle una pista a Astro: no pierdes puntos.</li>
         <li>🔁 Si no lo logras, puedes intentarlo otra vez.</li>
       </ul>
-      <button type="button" onClick={onStart} className="rounded-2xl bg-control px-8 py-3 text-xl font-black text-space hover:brightness-110">
-        Empezar el examen
-      </button>
+      <div className="flex flex-wrap justify-center gap-3">
+        {won && (
+          <button type="button" onClick={onCertificate} className="rounded-2xl bg-control px-8 py-3 text-xl font-black text-space hover:brightness-110">
+            🏅 Ver mi certificado
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onStart}
+          className={`rounded-2xl px-8 py-3 text-xl font-black ${
+            won ? 'border-2 border-edge text-ink-soft hover:bg-edge' : 'bg-control text-space hover:brightness-110'
+          }`}
+        >
+          {won ? 'Hacer el examen otra vez' : 'Empezar el examen'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -222,7 +242,7 @@ function Result({ score, answers, attempt, onRetry, onCertificate }) {
     return ids.map((id) => STOP_BY_ID[id]);
   }, [attempt, answers]);
 
-  // A dónde llevar al niño después del resultado
+  // A dónde puede ir después del resultado (con un botón: nada avanza solo)
   const next = (() => {
     if (passed && certificateEligible) return { to: 'tu certificado', go: onCertificate };
     if (passed) {
@@ -302,7 +322,12 @@ function Result({ score, answers, attempt, onRetry, onCertificate }) {
         </p>
       )}
 
-      {next && <AutoNext key={next.to} to={next.to} onGo={next.go} seconds={passed ? 6 : 10} tone={passed ? 'success' : 'astro'} />}
+      {next && (
+        <div className="flex justify-center">
+          <NextStepButton label={`Ir a ${next.to}`} onClick={next.go} small />
+        </div>
+      )}
+      {passed && <Celebration />}
 
       <div className="flex flex-wrap justify-center gap-3">
         <button
