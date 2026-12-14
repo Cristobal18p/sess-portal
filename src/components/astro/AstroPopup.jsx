@@ -9,6 +9,7 @@ import { plainText } from '../../data/glossary';
 // Astro aparece junto al juego cuando el estudiante se equivoca (alert) o necesita ayuda (hint).
 // Se va solo después de unos segundos, con el siguiente toque o con la X.
 // Los toques pasan a través del globo: nunca bloquea lo que hay debajo.
+// En celular sale arriba, para no tapar los botones de seguir, que quedan al final de la página.
 export const POPUP_MOODS = new Set(['alert', 'hint']);
 const GRACE_MS = 1200; // un toque justo al aparecer no lo cierra (para que alcance a verlo)
 const readTime = (text) => Math.min(14000, Math.max(6000, text.length * 85));
@@ -55,7 +56,7 @@ export default function AstroPopup() {
   const bubble = shown && createPortal(
     <div
       key={shown.key}
-      className="astro-popup pointer-events-none fixed bottom-3 right-3 z-40 flex max-w-[min(26rem,calc(100vw-1.5rem))] items-end gap-1 sm:bottom-5 sm:right-5"
+      className="astro-popup pointer-events-none fixed right-3 top-16 z-40 flex max-w-[min(26rem,calc(100vw-1.5rem))] items-end gap-1 sm:bottom-5 sm:right-5 sm:top-auto"
       aria-hidden="true"
     >
       <div className={`relative mb-10 rounded-3xl border-[3px] bg-card py-3 pl-4 pr-9 shadow-2xl shadow-black/50 ${look.border}`}>

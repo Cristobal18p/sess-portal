@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
+import { useReveal } from '../../hooks/useReveal';
 import { BODY_BY_ID, periodOf } from '../../data/planetsData';
 import SolarSystem, { VIEW, orbitRx, useOrbitClock } from '../../components/sims/SolarSystem';
 import RichText from '../../components/ui/RichText';
@@ -80,6 +81,7 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
   const outer = orbitRx(pair[1]);
   const showWinner = hintLevel >= 3 && phase === 'predict';
   const mustRetry = phase === 'result' && round > 0 && !correct;
+  const resultRef = useReveal(phase === 'result' && !finished);
 
   return (
     <div className="flex flex-col gap-3 lg:h-full">
@@ -133,9 +135,10 @@ export default function PlanetRace({ challenge, hintLevel, finished, onProgress,
       {phase === 'result' && !finished && (
         // Al fallar, el botón va a la izquierda: a la derecha lo taparía el aviso de Astro
         <div
+          ref={resultRef}
           className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-3 ${mustRetry ? 'flex-row-reverse justify-end' : 'justify-between'}`}
         >
-          <div className={mustRetry ? 'min-w-0' : 'min-w-0 flex-1'}>
+          <div className={mustRetry ? 'min-w-0 basis-full sm:basis-auto' : 'min-w-0 flex-1 basis-full sm:basis-0'}>
             <p className={`text-lg font-extrabold ${correct ? 'text-success' : round > 0 ? 'text-alert' : ''}`}>
               🏁 Ganó {winner.name}. {correct ? '¡Lo predijiste!' : `Tú elegiste a ${theName(BODY_BY_ID[pick])}.`}
             </p>

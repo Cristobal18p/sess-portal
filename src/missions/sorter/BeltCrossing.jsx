@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useSession } from '../../context/SessionContext';
+import { useReveal } from '../../hooks/useReveal';
 import { BODY_BY_ID } from '../../data/planetsData';
 import PlanetRow, { BELT, ROW_POS, ROW_VIEW, ROW_Y } from '../../components/sims/PlanetRow';
 import { prefersReducedMotion } from '../../components/sims/SolarSystem';
@@ -50,6 +51,7 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
   const trip = trips[index];
   const answer = crosses(trip);
   const right = guess === answer;
+  const resultRef = useReveal(phase === 'result' && !finished);
 
   useEffect(() => {
     setAstro('idle', `Viaje ${index + 1} de ${trips.length}: de ${named(trip.from)} a ${named(trip.to)}. ¿Cruzará el cinturón?`);
@@ -140,7 +142,7 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
     <div className="flex flex-col gap-3 lg:h-full">
       <div key={trip.id} className="animate-pop flex flex-wrap items-center gap-3 rounded-2xl border-2 border-astro/50 bg-space px-4 py-2.5">
         <span className="text-3xl" aria-hidden="true">🚀</span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-40 flex-1">
           <p className="text-sm font-bold uppercase tracking-wide text-astro">
             Viaje {index + 1} de {trips.length}
           </p>
@@ -176,9 +178,10 @@ export default function BeltCrossing({ challenge, hintLevel, finished, onProgres
       {phase === 'result' && !finished && (
         // Al fallar, el botón va a la izquierda: a la derecha lo taparía el aviso de Astro
         <div
+          ref={resultRef}
           className={`animate-pop flex flex-wrap items-center gap-3 rounded-2xl border-2 border-edge bg-space px-4 py-2.5 ${right ? 'justify-between' : 'flex-row-reverse justify-end'}`}
         >
-          <div className={right ? 'min-w-0 flex-1' : 'min-w-0'}>
+          <div className={right ? 'min-w-0 flex-1 basis-full sm:basis-0' : 'min-w-0 basis-full sm:basis-auto'}>
             <p className={`text-lg font-extrabold ${right ? 'text-success' : 'text-alert'}`}>
               {right ? '¡Bien predicho!' : 'Casi.'} La nave {answer ? 'sí' : 'no'} cruzó el cinturón.
             </p>

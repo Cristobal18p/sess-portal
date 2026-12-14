@@ -90,7 +90,7 @@ export default function MissionChallenges({ missionId, goNext, levels }) {
                   type="button"
                   onClick={() => openLevel(c.level)}
                   aria-current={active ? 'step' : undefined}
-                  className={`flex h-full w-full items-center gap-1.5 rounded-2xl border-2 px-2 py-1.5 text-left text-sm font-extrabold transition sm:gap-2 sm:px-3 sm:text-base ${
+                  className={`flex h-full w-full flex-col items-start gap-0.5 rounded-2xl border-2 px-2 py-1.5 text-left text-[13px] font-extrabold transition sm:flex-row sm:items-center sm:gap-2 sm:px-3 sm:text-base ${
                     active ? 'border-astro bg-space' : 'border-edge bg-space/40 hover:border-ink-soft'
                   } ${open ? '' : 'opacity-50'}`}
                 >
